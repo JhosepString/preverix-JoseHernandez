@@ -5,8 +5,10 @@ inclusion: always
 # Estructura y convenciones
 
 ## Carpetas del proyecto
+El repositorio vive en `C:\laragon\www\preverix-equipo7`, de modo que Laragon lo sirve en `http://localhost:81/preverix-equipo7/app/public/`.
+
 ```
-preverix-equipoN/
+preverix-equipo7/
 ├─ README.md
 ├─ .gitignore
 ├─ .env.example              # variables sin valores (desde el Día 3)
@@ -18,7 +20,7 @@ preverix-equipoN/
 │  ├─ validacion.md
 │  └─ adr/                   # ADR-NNN-tema.md
 ├─ app/                      # aplicación PHP (desde el Día 3)
-│  ├─ public/                # index.php, css/, js/  (única carpeta expuesta por Apache)
+│  ├─ public/                # index.php, css/, js/  (punto de entrada web)
 │  ├─ controllers/
 │  ├─ models/
 │  ├─ views/
