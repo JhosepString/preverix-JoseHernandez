@@ -155,7 +155,7 @@ Cada tarea cita los requisitos R-NN que implementa. Las tareas de prueba citan a
     - _Requirements: R-15.3, R-16.2_
 
 - [ ] 26. Despliegue y puesta en marcha en Laragon
-  - [ ] 26.1 Guía de puesta en marcha (`README.md`): clonar en `C:\laragon\www\preverix-equipo7`, copiar `.env.example` → `.env`, crear la BD y usuarios (escritura + SELECT), cargar `schema.sql` y `seed_demo.sql`, Composer install, arrancar el MCP (puerto 3307) y n8n, URL `http://localhost:81/preverix-JoseHernandez/app/public/`
+  - [ ] 26.1 Guía de puesta en marcha (`README.md`): clonar en `C:\laragon\www\preverix-JoseHernandez`, copiar `.env.example` → `.env`, crear la BD y usuarios (escritura + SELECT), cargar `schema.sql` y `seed_demo.sql`, Composer install, arrancar el MCP (puerto 3307) y n8n, URL `http://localhost:81/preverix-JoseHernandez/app/public/`
     - Verificación final de puertos 81/3307 y de `BASE_URL`
     - _Requirements: R-09, R-22 (despliegue de todos los componentes)_
   - [ ] 26.2 Checkpoint final — Suite PHPUnit en verde, auditor y agente ejecutados end-to-end con datos DEMO-, PDF generado, revisión de seguridad sin hallazgos; preguntar al usuario si surgen dudas.
