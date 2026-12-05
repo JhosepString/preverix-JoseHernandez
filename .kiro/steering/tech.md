@@ -34,6 +34,10 @@ El curso indica XAMPP; en este proyecto se usa **Laragon** con autorización de 
 | Versiones | Git y GitHub (repositorio público) | Commits pequeños con mensaje en español |
 | Diagramas | Mermaid dentro de los archivos `.md` | Nunca diagramas pegados como imagen |
 
+## Dependencias de Composer permitidas
+- **dompdf**: generación del PDF del reporte R01 (biblioteca, no framework).
+- **PHPUnit**: pruebas automatizadas, solo como dependencia de desarrollo.
+
 ## Tecnologías prohibidas en este proyecto
 Node.js/Express como backend, Laravel u otros frameworks PHP, React/Vue/Angular, PostgreSQL, MongoDB, SQLite, Firebase, Docker, servicios de pago, ORMs, y cualquier LLM distinto de Gemini.
 

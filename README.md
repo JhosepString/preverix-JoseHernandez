@@ -1,6 +1,6 @@
 # PREVERIX · Especificación del PMV
 
-**Equipo:** N · **Curso:** Inteligencia Artificial (ISES240605) · Ingeniería de Sistemas · Universidad Nacional de Cañete · 2026-II
+**Equipo:** 7 · **Curso:** Inteligencia Artificial (ISES240605) · Ingeniería de Sistemas · Universidad Nacional de Cañete · 2026-II
 **Docente:** Dra. Amanda Durán Carhuamaca
 
 ## Integrantes
@@ -15,7 +15,7 @@ Cada dato guarda su fuente, su estado de evidencia y su vigencia, y nunca se pre
 Un extractor con Gemini propone afirmaciones desde textos fuente y un auditor lista los vacíos de la matriz de investigación.
 Un agente estratega propone el plan R01 hasta la primera solicitud de cotización y lo exporta en PDF.
 
-**Stack:** PHP + MySQL (XAMPP), HTML/CSS/JS sin frameworks, API de Gemini, servidor MCP en Python (solo lectura), n8n.
+**Stack:** PHP 8.3 + MySQL 8.4 sobre Laragon (autorizado por la docente en lugar de XAMPP), HTML/CSS/JS sin frameworks, API de Gemini, servidor MCP en Python (solo lectura), n8n.
 
 ## Documentos
 | Documento | Enlace |
