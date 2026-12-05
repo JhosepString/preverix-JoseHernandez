@@ -5,10 +5,10 @@ inclusion: always
 # Estructura y convenciones
 
 ## Carpetas del proyecto
-El repositorio vive en `C:\laragon\www\preverix-equipo7`, de modo que Laragon lo sirve en `http://localhost:81/preverix-equipo7/app/public/`.
+El repositorio vive en `C:\laragon\www\preverix-JoseHernandez`, de modo que Laragon lo sirve en `http://localhost:81/preverix-equipo7/app/public/`.
 
 ```
-preverix-equipo7/
+preverix-JoseHernandez/
 ├─ README.md
 ├─ .gitignore
 ├─ .env.example              # variables sin valores (desde el Día 3)

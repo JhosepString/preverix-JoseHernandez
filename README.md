@@ -1,6 +1,6 @@
 # PREVERIX · Especificación del PMV
 
-**Equipo:** 7 · **Curso:** Inteligencia Artificial (ISES240605) · Ingeniería de Sistemas · Universidad Nacional de Cañete · 2026-II
+**Alumno:** Hernández Hernández José Antonio · **Curso:** Inteligencia Artificial (ISES240605) · Ingeniería de Sistemas · Universidad Nacional de Cañete · 2026-II
 **Docente:** Dra. Amanda Durán Carhuamaca
 
 ## Integrantes

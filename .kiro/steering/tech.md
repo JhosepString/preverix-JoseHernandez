@@ -16,8 +16,8 @@ El curso indica XAMPP; en este proyecto se usa **Laragon** con autorización de 
 | MySQL | 8.4 |
 | Apache | puerto **81** (no 80) |
 | MySQL | puerto **3307** (no 3306) |
-| Carpeta del proyecto | `C:\laragon\www\preverix-equipo7` |
-| URL local | `http://localhost:81/preverix-equipo7/app/public/` |
+| Carpeta del proyecto | `C:\laragon\www\preverix-JoseHernandez` |
+| URL local | `http://localhost:81/preverix-JoseHernandez/app/public/` |
 | Administración de BD | HeidiSQL (incluido en Laragon) o phpMyAdmin |
 
 - Host, puerto, base de datos, usuario y contraseña de MySQL se leen de `.env`; nunca se escriben fijos en el código, para que la aplicación funcione igual en Laragon o en XAMPP.
