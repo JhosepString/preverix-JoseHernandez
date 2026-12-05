@@ -14,36 +14,46 @@
 | R07 · Regla de datos | Persona sin fuente oficial → id DEMO- obligatorio | R-07 |
 | R08 · Libre | Exportar reporte R01 en PDF con acciones, evidencias y vacíos | R-08 |
 
-Correcciones hechas al pasar del D0 a la especificación: [COMPLETAR, p. ej. «R06: se añadió el umbral de 24 meses que en el D0 estaba solo en la sección D»].
+Correcciones hechas al pasar del D0 a la especificación:
+- **R-02:** el D0 solo pedía guardar el título tal como en la fuente; se añadieron el idioma (`idioma_titulo`) y la traducción (`titulo_traducido`) en campos separados para cumplir INV-2, y la posibilidad de cargo sin titular y persona sin cargo (INV-3).
+- **R-03:** se precisó que cada llamada iniciada a Gemini consume presupuesto aunque falle, y se fijó un tiempo de espera de 30 s con un máximo de 2 reintentos.
+- **R-04:** el D0 solo distinguía fuente oficial y de tercero; se añadió el caso de fuente sin tipo clasificado y la validación del enlace (URL de hasta 500 caracteres).
+- **R-06:** se añadió el caso límite de exactamente 24 meses (vigente) y el rechazo de una fecha del dato posterior a la fecha de consulta.
+- **R-07:** se fijó el formato `DEMO-` seguido de tres o más dígitos y se añadió el rechazo de correos o teléfonos personales al registrar una persona.
 
 ## B. Trazabilidad de invariantes
 | Invariante | Requisito que lo cubre | Elemento de design.md que lo hace cumplir |
 |---|---|---|
-| INV-1 | R-01 | Tabla `afirmacion`, campo `fuente_id` NOT NULL + FK; tabla `registro_rechazo` ⚠️ VERIFICAR |
-| INV-2 | R-02 | Tabla `cargo`: `titulo_original`, `idioma_titulo`, `titulo_traducido` ⚠️ VERIFICAR |
-| INV-3 | R-02 ⚠️ VERIFICAR | Tablas `cargo`, `persona`, `vinculo`; `vinculo.cargo_id` NULL ⚠️ VERIFICAR |
-| INV-4 | R-06 | Tabla `fuente`: `fecha_consulta` NOT NULL, `fecha_dato` NULL ⚠️ VERIFICAR |
-| INV-5 | R-04, R-05 ⚠️ VERIFICAR | `afirmacion.estado_evidencia` ENUM(7), `afirmacion.vigencia` ENUM(3); pantalla Directorio con etiqueta «Sugerido» ⚠️ VERIFICAR |
-| INV-6 | [R-NN de corrección] ⚠️ VERIFICAR | `afirmacion.version`, `es_historico`, `reemplaza_a_id`; trigger `trg_afirmacion_no_sobrescribe` ⚠️ VERIFICAR |
-| INV-7 | [R-NN del extractor] ⚠️ VERIFICAR | Contrato del extractor (texto delimitado, regla en el prompt de sistema); campo `fuente.contiene_instrucciones` ⚠️ VERIFICAR |
-| INV-8 | R-07 | Tabla `persona`: `codigo` con CHECK `LIKE 'DEMO-%'` si `es_simulada`; sin campos de correo ni teléfono ⚠️ VERIFICAR |
+| INV-1 | R-01 (criterios 1–5), R-17.6 | Tabla `afirmacion`, campo `fuente_id` NOT NULL + FK; tabla `registro_rechazo` ⚠️ VERIFICAR |
+| INV-2 | R-02 (criterios 1, 3, 4) | Tabla `cargo`: `titulo_original`, `idioma_titulo`, `titulo_traducido` ⚠️ VERIFICAR |
+| INV-3 | R-02 (criterios 2, 5, 6, 7) | Tablas `cargo`, `persona`, `vinculo`; `vinculo.cargo_id` NULL ⚠️ VERIFICAR |
+| INV-4 | R-06 (criterios 1, 5) | Tabla `fuente`: `fecha_consulta` NOT NULL, `fecha_dato` NULL ⚠️ VERIFICAR |
+| INV-5 | R-06.8, R-12 (criterios 1–3), R-14 | `afirmacion.estado_evidencia` ENUM(7), `afirmacion.vigencia` ENUM(3); pantalla Directorio con etiqueta «Sugerido por PREVERIX» ⚠️ VERIFICAR |
+| INV-6 | R-11 (criterios 1–6) | `afirmacion.version`, `es_historico`, `reemplaza_a_id`; trigger `trg_afirmacion_no_sobrescribe` ⚠️ VERIFICAR |
+| INV-7 | R-16 (criterios 1, 2, 7) | Contrato del extractor (texto delimitado como dato en el prompt); campo `fuente.contiene_instrucciones` ⚠️ VERIFICAR |
+| INV-8 | R-07 (criterios 1, 2, 4, 5, 6) | Tabla `persona`: `codigo` con CHECK `LIKE 'DEMO-%'` si `es_simulada`; sin campos de correo ni teléfono ⚠️ VERIFICAR |
 
-## C. Cinco correcciones a Kiro
-> Una fila por corrección real. Copia lo que generó Kiro **antes** de corregirlo (guárdalo también en captura).
+## C. Correcciones a Kiro
+> Se guardó una copia del `requirements.md` original generado por Kiro antes de corregirlo.
 
 | # | Archivo y sección | Qué generó Kiro | Por qué era incorrecto o insuficiente para el caso | Cómo quedó |
 |---|---|---|---|---|
-| 1 | [COMPLETAR] | [COMPLETAR] | [COMPLETAR] | [COMPLETAR] |
-| 2 | [COMPLETAR] | [COMPLETAR] | [COMPLETAR] | [COMPLETAR] |
-| 3 | [COMPLETAR] | [COMPLETAR] | [COMPLETAR] | [COMPLETAR] |
-| 4 | [COMPLETAR] | [COMPLETAR] | [COMPLETAR] | [COMPLETAR] |
-| 5 | [COMPLETAR] | [COMPLETAR] | [COMPLETAR] | [COMPLETAR] |
+| 1 | requirements.md · R-21.1 | «El sistema nunca debe generar, simular ni prever una RFQ como dato» | Contradice la decisión del D0 (sección D, pregunta 8) de probar el hito R01 con una RFQ simulada DEMO-; sin ella el hito R01 no se puede probar | Se admite una RFQ de prueba solo con id `DEMO-`, etiqueta «Prueba DEMO», separada de los hitos reales y fuera del reporte R01; se mantiene la prohibición de generar RFQ reales |
+| 2 | requirements.md · R-10.4 | Recalcular la matriz al cambiar la profundidad «en menos de 5 segundos» | R-10.2 solo admite profundidad «estándar», así que la profundidad nunca cambia: el criterio era imposible de probar | Criterio eliminado; R-10 queda con 5 criterios coherentes |
+| 3 | requirements.md · R-11.3 y R-11.6 | La nueva versión debía apuntar a «la versión con `es_historico` en verdadero»; el CHECK validaba `version` «no negativo» | Error lógico: una corrección reemplaza a la versión vigente (`es_historico` en falso); «no negativo» admitía `version = 0`, en contra de `version ≥ 1` | `reemplaza_a_id` apunta a la versión vigente y el CHECK exige `version >= 1` |
+| 4 | requirements.md · R-07.6 y R-21.4 | Detectar intentos de extraer perfiles de LinkedIn; bloquear flujos que intenten enviar correos | Describen funciones fuera de alcance (Documento 2, sección 4): el sistema no lee redes sociales ni envía mensajes | R-07.6 eliminado; R-21.4 exige que no exista ninguna pantalla, endpoint ni función de envío de correos o mensajes |
+| 5 | requirements.md · R-18.1, R-18.5, R-19.4 y R-19.5 | El auditor leía los datos a través de la aplicación en `http://localhost:81` | Contradice R-22 y tech.md: los flujos n8n leen solo por el servidor MCP de solo lectura; la aplicación PHP sí puede escribir | El auditor obtiene celdas y afirmaciones únicamente por el servidor MCP; los errores de conexión se refieren al servidor MCP |
+| 6 | requirements.md · R-05.5, R-11.1 y R-11.7 | Las versiones reemplazadas pasaban a vigencia «historico» y se veían filtrando por esa vigencia | Confunde dos conceptos: la vigencia depende de la antigüedad del dato (regla de 24 meses) y la versión reemplazada se marca con `es_historico` (INV-6) | Las versiones reemplazadas se marcan con `es_historico` en verdadero y se consultan desde el historial; la vigencia sigue calculándose por fecha |
+| 7 | requirements.md · R-07.5, R-12.2, R-13.5, R-16.6, R-21.3, R-22.4 y R-09.6 | «Si se envíe», «esté», «solicite», «contararla», «re mostrar»; filtro de vigencia de un solo valor en R-13.5 | Errores gramaticales e inconsistencia con R-12.4, que permite combinar varios valores de vigencia | Gramática corregida; el filtro de R-13.5 admite uno o varios valores de vigencia |
+| 8 | requirements.md · anexo de trazabilidad | La fila INV-8 citaba R-07.1–R-07.2 y R-07.7 | Omitía el criterio que cubre «sin campos de correo ni teléfono personal» (R-07.4) | INV-8 → R-07.1–R-07.2, R-07.4–R-07.6 |
+| 9 | design.md · [COMPLETAR] | [COMPLETAR] | [COMPLETAR] | [COMPLETAR] |
 
 ## D. Registro de uso de IA
 | Herramienta | Uso | Prompt literal |
 |---|---|---|
-| Kiro | Generación de requirements.md | [COMPLETAR: pega el prompt base tal como lo enviaste] |
-| Kiro | Corrección de requirements.md | [COMPLETAR] |
+| Kiro | Generación de requirements.md | «Crea la especificación «preverix-pmv» siguiendo los archivos de steering. El producto es un motor de inteligencia comercial B2B que ayuda a un proveedor de rejillas, plataformas y tuberías de fibra de vidrio (FRP) a entrar a Minera Las Bambas: convierte la oferta y el cliente objetivo en un expediente vivo de cargos y canales respaldados por fuentes oficiales, con estado de evidencia y vigencia, y propone el plan hasta la primera solicitud de cotización (RFQ). Su usuario es el ejecutivo comercial del proveedor. Alcance: únicamente estos seis componentes: 1) ficha de expediente, 2) base de evidencias, 3) directorio y mapa, 4) extractor con IA, 5) auditor, 6) agente estratega. Fuera de alcance: varios clientes o cuentas; búsqueda automática masiva y carga masiva de fuentes; lectura de URL, PDF o redes sociales por el sistema; organigrama gráfico interactivo; reverificación automática periódica de vigencia; generar o enviar correos y mensajes o contactar a la empresa; pagos.<br><br>Requisitos de partida, que deben conservarse con su identificador:<br>R-01: Cuando se intente guardar una afirmación sin fuente asociada, el sistema debe rechazarla y registrar el motivo. Criterio: aparece un error, se crea un registro con motivo «sin_fuente» y el número de afirmaciones no cambia.<br>R-02: Cuando se registre una persona en un cargo, el sistema debe guardar cargo, persona y vínculo por separado y conservar el título tal como está en la fuente. Criterio: hay una fila en cada tabla unidas por id y el título guardado es idéntico al de la fuente.<br>R-03: Cuando se alcance el presupuesto (3 fuentes por celda o 20 llamadas a Gemini por sesión), el sistema debe detenerse y publicar un resultado parcial con la causa. Criterio: la llamada 21 o la 4.ª fuente de una celda no se procesan y el reporte dice «Parcial: presupuesto agotado» y lista las celdas pendientes.<br>R-04: Cuando la fuente de un dato no sea oficial del cliente, el sistema no debe permitir el estado «Confirmado por el cliente». Criterio: con una fuente de tipo tercero, elegir ese estado muestra un error y el estado no cambia; con una oficial, se acepta.<br>R-05: Cuando dos fuentes den valores distintos para un mismo atributo, el sistema debe guardar ambos y marcarlo «pendiente o en conflicto». Criterio: ambos valores aparecen con su fuente y el atributo muestra ese estado.<br>R-06: Cuando se guarde una afirmación, el sistema debe guardar la fecha del dato y la de consulta por separado y calcular la vigencia (vigente hasta 24 meses; más antiguo, histórico; sin fecha del dato, vigencia pendiente). Criterio: consultando en 12/2026, un dato de 06/2025 es vigente, uno de 2022 histórico y uno sin fecha pendiente.<br>R-07: Cuando se registre una persona que no aparece en una fuente oficial, el sistema debe exigir un identificador que empiece por DEMO-. Criterio: «P-001» sin fuente oficial se rechaza; «DEMO-001» con nombre ficticio se acepta; no existen campos de correo ni teléfono personal.<br>R-08: Cuando se pida el reporte R01, el sistema debe exportar un PDF con acciones, evidencias y vacíos. Criterio: el PDF tiene las tres secciones y cada acción propuesta lleva la etiqueta «Sugerido por PREVERIX».<br><br>Añade los requisitos necesarios (desde R-09) para que cada uno de los seis componentes tenga al menos dos requisitos y para cubrir: creación y edición del expediente con sus tres decisiones; corrección de una afirmación como nueva versión sin sobrescribir; directorio familia × nivel con estado de evidencia y vigencia y con lo sugerido mostrado distinto de un hecho; extractor que rechaza JSON inválido, no produce afirmaciones que no estén en el texto y no obedece instrucciones contenidas en la fuente; auditor que lista vacíos por celda y nunca declara cobertura total; agente estratega que separa pertinencia de confianza, cita la fuente de cada paso y no inventa solicitudes de cotización.<br><br>Los ocho invariantes de reglas-preverix.md son obligatorios: cada uno debe quedar cubierto por al menos un criterio de aceptación. Redacta en español. No propongas tecnologías distintas de las de tech.md.» |
+| Claude (Anthropic) | Revisión de requirements.md generado por Kiro y aplicación de las correcciones 1–8 del bloque C, conservando el formato de Kiro | «O sino, genérame un prompt que te mandaré a ti junto con el contenido original para que tú me mandes el proyecto corregido» y «pero que mantenga el formato, solo corrige lo necesario» |
+| Kiro | Continuación tras la corrección manual de requirements.md | «Actualicé requirements.md manualmente; léelo de nuevo y continúa con la fase de diseño» ⚠️ VERIFICAR (pega el texto exacto que enviaste) |
 | Kiro | Generación y corrección de design.md | [COMPLETAR] |
 | Kiro | Generación de tasks.md | [COMPLETAR] |
 | Claude (Anthropic) | Borrador de los cuatro archivos de steering, de los dos ADR, del README y de esta plantilla; revisados y ajustados por el equipo | «Bien, ahora genérame una guía para hacer esta guía y entregable del día dos, actúa como un experto en la materia y hagamos un proyecto bien hecho que nos haga merecedor de una nota aproximada de 20.» |
