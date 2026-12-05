@@ -5,7 +5,7 @@ inclusion: always
 # Estructura y convenciones
 
 ## Carpetas del proyecto
-El repositorio vive en `C:\laragon\www\preverix-JoseHernandez`, de modo que Laragon lo sirve en `http://localhost:81/preverix-equipo7/app/public/`.
+El repositorio vive en `C:\laragon\www\preverix-JoseHernandez`, de modo que Laragon lo sirve en `http://localhost:81/preverix-JoseHernandez/app/public/`.
 
 ```
 preverix-JoseHernandez/
