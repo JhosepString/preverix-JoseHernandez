@@ -1,0 +1,23 @@
+# Claves y configuración local (nunca se suben)
+.env
+.env.*
+!.env.example
+config.local.php
+
+# Dependencias y entornos
+vendor/
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Sistema operativo y editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Registros y temporales
+*.log
+tmp/
