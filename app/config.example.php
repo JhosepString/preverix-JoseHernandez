@@ -18,7 +18,7 @@ define('DB_USER_LECTURA', '');
 define('DB_PASS_LECTURA', '');
 
 // URL base de la aplicación (Laragon sirve Apache en el puerto 81)
-define('BASE_URL', 'http://localhost:81/preverix-JoseHernandez/app/public');
+define('BASE_URL', 'http://localhost:81/preverix-JoseHernandez/app/public/');
 
 // Clave de la API de Gemini (desde el Día 4)
 define('GEMINI_API_KEY', '');

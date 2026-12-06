@@ -1,0 +1,150 @@
+/* PREVERIX · estilos base, sin frameworks.
+   Regla INV-5 / R-14: «Sugerido por PREVERIX» tiene un estilo propio
+   (borde punteado + fondo rayado + icono) que no comparte ningún otro
+   estado; cada estado de evidencia tiene su propia clase. */
+
+:root {
+  --texto: #1d2733;
+  --suave: #5b6675;
+  --fondo: #f5f7fa;
+  --panel: #ffffff;
+  --borde: #d5dbe3;
+  --acento: #0b5cad;
+
+  /* estados de evidencia */
+  --confirmado: #1b6e3a;        --confirmado-fondo: #e2f4e8;
+  --declarado: #1f4f8a;         --declarado-fondo: #e3edf9;
+  --corroborado: #0f6b6b;       --corroborado-fondo: #ddf3f2;
+  --reportado: #6a5310;         --reportado-fondo: #fbf1d4;
+  --sugerido: #7a3fb0;          --sugerido-fondo: #f4ecfb;
+  --conflicto: #a12a1f;         --conflicto-fondo: #fde4e1;
+  --validado: #2f5d12;          --validado-fondo: #e9f5dc;
+
+  /* vigencia y simulado */
+  --vigente: #1b6e3a;
+  --vig-pendiente: #8a5a00;
+  --historico: #5b6675;
+  --simulado: #4a4f57;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  color: var(--texto);
+  background: var(--fondo);
+  line-height: 1.5;
+}
+
+/* ---------- cabecera y menú ---------- */
+.cabecera {
+  background: #12263f;
+  color: #fff;
+  padding: 0.75rem 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 2rem;
+}
+.marca { color: #fff; font-weight: 700; font-size: 1.15rem; text-decoration: none; }
+.marca small { display: block; font-weight: 400; font-size: 0.75rem; opacity: 0.8; }
+.menu { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+.menu a {
+  color: #dbe6f3;
+  text-decoration: none;
+  padding: 0.4rem 0.7rem;
+  border-radius: 4px;
+}
+.menu a:hover, .menu a:focus-visible { background: rgba(255,255,255,0.12); color: #fff; }
+.menu a.activo { background: #fff; color: #12263f; font-weight: 600; }
+
+.contenido { max-width: 1200px; margin: 1.5rem auto; padding: 0 1rem; }
+.pie { max-width: 1200px; margin: 2rem auto; padding: 0 1rem; color: var(--suave); font-size: 0.85rem; }
+
+h1 { font-size: 1.5rem; margin: 0 0 1rem; }
+h2 { font-size: 1.15rem; margin: 1.5rem 0 0.75rem; }
+
+/* ---------- tablas, avisos y formularios ---------- */
+.tabla { width: 100%; border-collapse: collapse; background: var(--panel); }
+.tabla th, .tabla td { border: 1px solid var(--borde); padding: 0.45rem 0.6rem; text-align: left; vertical-align: top; }
+.tabla th { background: #eef2f7; }
+
+.aviso { padding: 0.6rem 0.9rem; border-radius: 4px; background: #eef2f7; border-left: 4px solid var(--acento); }
+.aviso.ok { background: #e2f4e8; border-left-color: var(--confirmado); }
+.aviso.error { background: #fde4e1; border-left-color: var(--conflicto); }
+
+label { display: block; font-weight: 600; margin: 0.75rem 0 0.25rem; }
+input[type=text], input[type=url], input[type=date], select, textarea {
+  width: 100%; max-width: 40rem; padding: 0.45rem; border: 1px solid var(--borde); border-radius: 4px; font: inherit;
+}
+.campo-error { border-color: var(--conflicto) !important; }
+.mensaje-campo { color: var(--conflicto); font-size: 0.9rem; }
+.boton {
+  display: inline-block; margin-top: 1rem; padding: 0.5rem 1rem; border: 0; border-radius: 4px;
+  background: var(--acento); color: #fff; font: inherit; cursor: pointer; text-decoration: none;
+}
+
+/* ---------- etiquetas ---------- */
+.etiqueta {
+  display: inline-block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.1rem 0.5rem;
+  margin: 0.1rem 0.15rem 0.1rem 0;
+  border-radius: 999px;
+  border: 1px solid var(--borde);
+  background: #eef2f7;
+  white-space: nowrap;
+}
+
+/* Estados de evidencia: cada uno con color propio y borde sólido. */
+.estado-confirmado_cliente        { color: var(--confirmado);  background: var(--confirmado-fondo);  border: 2px solid var(--confirmado); }
+.estado-declarado_profesional     { color: var(--declarado);   background: var(--declarado-fondo);   border: 1px solid var(--declarado); }
+.estado-corroborado_independiente { color: var(--corroborado); background: var(--corroborado-fondo); border: 1px solid var(--corroborado); }
+.estado-reportado_tercero         { color: var(--reportado);   background: var(--reportado-fondo);   border: 1px solid var(--reportado); }
+.estado-pendiente_conflicto       { color: var(--conflicto);   background: var(--conflicto-fondo);   border: 1px solid var(--conflicto); }
+.estado-validado_usuario          { color: var(--validado);    background: var(--validado-fondo);    border: 2px solid var(--validado); }
+
+.estado-confirmado_cliente::before { content: "✔ "; }
+.estado-validado_usuario::before   { content: "✔ "; }
+.estado-pendiente_conflicto::before { content: "⚠ "; }
+
+/* «Sugerido por PREVERIX»: borde PUNTEADO, fondo rayado propio, cursiva e
+   icono. Ningún otro estado usa borde punteado ni este fondo (R-14.1, R-14.2). */
+.estado-sugerido_preverix {
+  color: var(--sugerido);
+  border: 2px dashed var(--sugerido);
+  background: repeating-linear-gradient(135deg, var(--sugerido-fondo) 0 6px, #ffffff 6px 12px);
+  font-style: italic;
+  border-radius: 4px;
+}
+.estado-sugerido_preverix::before { content: "◇ "; font-style: normal; }
+
+/* Bloque completo de un dato sugerido (fila o tarjeta), mismo lenguaje visual. */
+.dato-sugerido {
+  border: 2px dashed var(--sugerido) !important;
+  background: repeating-linear-gradient(135deg, var(--sugerido-fondo) 0 6px, #ffffff 6px 12px);
+}
+
+/* Vigencia: sin relleno de color, para no confundirse con la evidencia. */
+.vigencia { background: #fff; font-weight: 500; }
+.vigencia-vigente            { color: var(--vigente);       border-color: var(--vigente); }
+.vigencia-vigencia_pendiente { color: var(--vig-pendiente); border-color: var(--vig-pendiente); }
+.vigencia-historico          { color: var(--historico);     border-color: var(--historico); text-decoration: line-through; }
+
+/* «Simulado»: etiqueta gris oscura, rectangular, en mayúsculas pequeñas. */
+.simulado {
+  color: #fff;
+  background: var(--simulado);
+  border: 1px solid var(--simulado);
+  border-radius: 3px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 0.7rem;
+}
+
+@media (max-width: 600px) {
+  .cabecera { padding: 0.75rem 1rem; }
+  .tabla { font-size: 0.9rem; }
+}

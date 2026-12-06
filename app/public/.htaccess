@@ -1,0 +1,4 @@
+# Único directorio público de la aplicación.
+Require all granted
+DirectoryIndex index.php
+Options -Indexes

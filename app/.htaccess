@@ -1,0 +1,3 @@
+# Nada de app/ es accesible desde el navegador (config.php, modelos, vistas),
+# salvo app/public, que tiene su propio .htaccess.
+Require all denied
