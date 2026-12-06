@@ -18,6 +18,10 @@ $enlaceFuente = static function (string $enlace): string {
 
 <h1>P3 · Detalle con evidencia</h1>
 
+<?php if (!empty($flash)): ?>
+  <p class="aviso ok" role="status"><?= e($flash) ?></p>
+<?php endif; ?>
+
 <section class="ficha">
   <?php if ($esCargo): ?>
     <h2>Cargo <?= e($sujeto['codigo']) ?> <?= etiquetaSiSimulado($sujeto['codigo']) ?></h2>

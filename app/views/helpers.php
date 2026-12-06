@@ -11,6 +11,22 @@ function e(mixed $valor): string
     return htmlspecialchars((string) ($valor ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
+/**
+ * Quita espacios al inicio y al final (incluidos tabuladores, saltos y
+ * espacios no separables). Un texto que no es UTF-8 se devuelve tal cual
+ * para que la validación lo rechace con su propio mensaje.
+ */
+function limpiarTexto(mixed $valor): string
+{
+    if (!is_string($valor)) {
+        return '';
+    }
+    if (!mb_check_encoding($valor, 'UTF-8')) {
+        return $valor;
+    }
+    return preg_replace('/^[\s\x{00A0}\x{200B}]+|[\s\x{00A0}\x{200B}]+$/u', '', $valor) ?? '';
+}
+
 /** URL interna construida desde BASE_URL (el puerto 81 rompe las rutas a mano). */
 function url(string $ruta = 'inicio', array $parametros = []): string
 {

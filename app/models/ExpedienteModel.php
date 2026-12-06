@@ -64,13 +64,7 @@ final class ExpedienteModel
     /** Quita espacios al inicio y al final, incluidos tabuladores, saltos y espacios no separables. */
     public static function limpiar(mixed $valor): string
     {
-        if (!is_string($valor)) {
-            return '';
-        }
-        if (!mb_check_encoding($valor, 'UTF-8')) {
-            return $valor; // validar() lo rechaza con su propio mensaje
-        }
-        return preg_replace('/^[\s\x{00A0}\x{200B}]+|[\s\x{00A0}\x{200B}]+$/u', '', $valor) ?? '';
+        return limpiarTexto($valor); // validar() rechaza el texto no UTF-8 con su propio mensaje
     }
 
     /** Lee solo los campos conocidos del formulario; ignora cualquier otro. */
