@@ -3,6 +3,7 @@
 .env.*
 !.env.example
 config.local.php
+app/config.php
 
 # Dependencias y entornos
 vendor/

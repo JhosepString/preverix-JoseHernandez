@@ -385,11 +385,11 @@ erDiagram
 | Campo | Tipo | Restricciones |
 |---|---|---|
 | id | INT AI PK | |
-| razon_social | VARCHAR(255) | NOT NULL |
+| razon_social | VARCHAR(255) | NOT NULL, CHECK (CHAR_LENGTH(TRIM(razon_social)) > 0) (E8) |
 | nombre_comercial | VARCHAR(255) | NOT NULL |
 | alias_es | VARCHAR(255) | NULL (alias en español) |
 | alias_en | VARCHAR(255) | NULL (alias en inglés) |
-| dominio_oficial | VARCHAR(255) | NOT NULL (p. ej. dominio del sitio institucional) |
+| dominio_oficial | VARCHAR(255) | NOT NULL, CHECK (CHAR_LENGTH(TRIM(dominio_oficial)) > 0) (E8) (p. ej. dominio del sitio institucional) |
 | tipo | ENUM('cliente','matriz') | NOT NULL |
 
 El caso único registra la organización del cliente (datos reales solo con fuente oficial; lo demás `reportado_tercero`).
@@ -408,11 +408,13 @@ El caso único registra la organización del cliente (datos reales solo con fuen
 |---|---|---|
 | id | INT AI PK | |
 | titulo_original | VARCHAR(255) | NOT NULL, CHECK (CHAR_LENGTH(titulo_original) BETWEEN 1 AND 255) |
-| idioma_titulo | CHAR(2) | NOT NULL (ISO 639-1) |
+| idioma_titulo | CHAR(2) | NOT NULL (ISO 639-1), CHECK (idioma_titulo REGEXP '^[a-z]{2}$') (E8) |
 | titulo_traducido | VARCHAR(255) | NULL (vacío si aún no hay traducción) |
 | familia | ENUM('compras de bienes','materiales y almacenes','usuario técnico') | NOT NULL |
 | nivel | ENUM('gerencia','jefatura o superintendencia','profesional') | NOT NULL |
 | organizacion_id | INT | NOT NULL, FK → organizacion |
+| codigo | VARCHAR(30) | NULL, UNIQUE (enmienda E2, Día 3) |
+| es_simulado | BOOLEAN | NOT NULL DEFAULT TRUE, CHECK (es_simulado = 0 OR (codigo IS NOT NULL AND codigo LIKE 'DEMO-%')) (INV-8, enmienda E2) |
 
 `titulo_original` se guarda idéntico carácter por carácter (sin normalizar); `titulo_traducido` se añade después sin tocar el original ni `idioma_titulo` (R-02.3, R-02.4). Un cargo se guarda sin ninguna fila en `vinculo` (cargo sin titular, R-02.6).
 
@@ -424,9 +426,9 @@ El caso único registra la organización del cliente (datos reales solo con fuen
 | identificador | VARCHAR(20) | NOT NULL, UNIQUE, CHECK (es_simulada = 0 OR identificador REGEXP '^DEMO-[0-9]{3,}$') |
 | nombre | VARCHAR(255) | NOT NULL (ficticio si es simulada) |
 | es_simulada | BOOLEAN | NOT NULL DEFAULT TRUE |
-| fuente_oficial_id | INT | NULL, FK → fuente (solo si es real; CHECK: es_simulada = 1 OR fuente_oficial_id IS NOT NULL) |
+| fuente_oficial_id | INT | NULL, FK → fuente (solo si es real; CHECK: es_simulada = 1 OR fuente_oficial_id IS NOT NULL; CHECK `chk_persona_demo_sin_fuente_oficial`: es_simulada = 0 OR fuente_oficial_id IS NULL (E8)) |
 
-La tabla no contiene ninguna columna de correo ni teléfono personal; el CHECK y el esquema lo garantizan (R-07.4). Una persona `DEMO-` no puede asociarse a fuente oficial (CHECK de aplicación: R-07.3). Una persona sin cargo confirmado se guarda sin fila en `vinculo` (R-02.6).
+La tabla no contiene ninguna columna de correo ni teléfono personal; el CHECK y el esquema lo garantizan (R-07.4). Una persona `DEMO-` no puede asociarse a fuente oficial (R-07.3): lo valida la aplicación y, desde la enmienda E8, también la base con `chk_persona_demo_sin_fuente_oficial`. Una persona sin cargo confirmado se guarda sin fila en `vinculo` (R-02.6).
 
 #### `vinculo` — **cumple INV-3** (entidad distinta que une persona, organización y cargo)
 
@@ -438,7 +440,7 @@ La tabla no contiene ninguna columna de correo ni teléfono personal; el CHECK y
 | cargo_id | INT | NULL, FK → cargo (cargo opcional) |
 | sede_id | INT | NULL, FK → sede |
 | fecha_inicio | DATE | NULL |
-| fecha_fin | DATE | NULL |
+| fecha_fin | DATE | NULL, CHECK (fecha_inicio IS NULL OR fecha_fin IS NULL OR fecha_fin >= fecha_inicio) (E8) |
 | cerrado | BOOLEAN | NOT NULL DEFAULT FALSE |
 
 La persona y la organización son obligatorias y el cargo es opcional (persona vinculada a la organización sin cargo confirmado); si se indica `cargo_id`, la FK exige que el cargo exista ya como fila, igual que la persona (R-02.5). Al cerrar el vínculo, cargo y persona quedan consultables e intactos; el identificador `DEMO-` persiste (R-02.7).
@@ -448,13 +450,15 @@ La persona y la organización son obligatorias y el cargo es opcional (persona v
 | Campo | Tipo | Restricciones |
 |---|---|---|
 | id | INT AI PK | |
-| enlace | VARCHAR(500) | NOT NULL, formato URL validado en PHP (R-04.3) |
+| enlace | VARCHAR(500) | NOT NULL, CHECK (CHAR_LENGTH(TRIM(enlace)) > 0) (E8), formato URL validado en PHP (R-04.3) |
 | autor | VARCHAR(255) | NULL (organización o persona que publica) |
 | seccion | VARCHAR(255) | NULL (sección o página del documento) |
 | tipo | ENUM('oficial_cliente','profesional','tercero','sin_clasificar') | NOT NULL DEFAULT 'sin_clasificar' (R-04.5) |
 | fecha_consulta | DATE | NOT NULL |
 | fecha_dato | DATE | NULL, CHECK (fecha_dato IS NULL OR fecha_dato <= fecha_consulta) |
 | contiene_instrucciones | BOOLEAN | NOT NULL DEFAULT FALSE |
+| codigo | VARCHAR(30) | NULL, UNIQUE (enmienda E3, Día 3) |
+| es_simulada | BOOLEAN | NOT NULL DEFAULT FALSE, CHECK (es_simulada = 0 OR (codigo IS NOT NULL AND codigo LIKE 'DEMO-%')) (INV-8, enmienda E3); CHECK `chk_fuente_simulada_no_oficial`: es_simulada = 0 OR tipo <> 'oficial_cliente' (E8: un dato inventado nunca se atribuye a una fuente oficial real, Documento 3, 3.3) |
 
 Sin `fecha_consulta` no se guarda la fuente ni sus afirmaciones (R-06.5); `fecha_dato > fecha_consulta` se rechaza (R-06.6, además del CHECK).
 
@@ -466,19 +470,21 @@ Sin `fecha_consulta` no se guarda la fuente ni sus afirmaciones (R-06.5); `fecha
 | fuente_id | INT | **NOT NULL**, FK → fuente (INV-1) |
 | sujeto_tipo | ENUM('organizacion','sede','cargo','persona','vinculo','canal') | NOT NULL |
 | sujeto_id | INT | NOT NULL (id de la fila del sujeto) |
-| atributo | VARCHAR(100) | NOT NULL |
+| atributo | VARCHAR(100) | NOT NULL, CHECK (CHAR_LENGTH(TRIM(atributo)) > 0) (E8) |
 | valor | TEXT | NOT NULL, utf8mb4 |
 | cita_textual | TEXT | NOT NULL |
-| estado_evidencia | ENUM('confirmado_cliente','declarado_profesional','corroborado_independiente','reportado_tercero','sugerido_preverix','pendiente_conflicto','validado_usuario') | NOT NULL |
-| vigencia | ENUM('vigente','vigencia_pendiente','historico') | NOT NULL |
+| estado_evidencia | ENUM('confirmado_cliente','declarado_profesional','corroborado_independiente','reportado_tercero','sugerido_preverix','pendiente_conflicto','validado_usuario') | NOT NULL, CHECK `chk_afirmacion_estado`: estado_evidencia <> '' (E8: INV-5 no depende del sql_mode) |
+| vigencia | ENUM('vigente','vigencia_pendiente','historico') | NOT NULL, CHECK `chk_afirmacion_vigencia`: vigencia <> '' (E8) |
 | version | INT | NOT NULL, CHECK (version >= 1) |
-| es_historico | BOOLEAN | NOT NULL DEFAULT FALSE |
-| reemplaza_a_id | INT | NULL (solo versión 1), FK → afirmacion, CHECK (version = 1 OR reemplaza_a_id IS NOT NULL) |
+| es_historico | BOOLEAN | NOT NULL DEFAULT FALSE, CHECK (es_historico IN (0, 1)) (R-11.3) |
+| reemplaza_a_id | INT | NULL (solo versión 1), FK → afirmacion, UNIQUE `uq_afirmacion_reemplaza` (una versión se corrige una sola vez, sin ramas) (E8), CHECK `chk_afirmacion_cadena`: (version = 1 AND reemplaza_a_id IS NULL) OR (version > 1 AND reemplaza_a_id IS NOT NULL) (E8, R-11.3) |
 | celda_id | INT | NULL, FK → celda_matriz (vacío si el sujeto no es un cargo de la matriz) |
 | fecha_validacion | DATE | NULL |
 | validada_por | INT | NULL |
 
-**Trigger `trg_afirmacion_no_sobrescribe`** (INV-6, R-11.4): `BEFORE UPDATE` que rechaza (SIGNAL) cualquier UPDATE que modifique `valor`, `fuente_id`, `cita_textual` o las fechas de la fila. Solo se permiten cambios de `estado_evidencia` (p. ej. validación de conflicto), `es_historico` y campos de administración. La clave de versión vigente se mantiene en aplicación: exactamente una fila del grupo con `es_historico = FALSE`.
+**Trigger `trg_afirmacion_no_sobrescribe`** (INV-6, R-11.4): `BEFORE UPDATE` que rechaza (`SIGNAL SQLSTATE '45000'`) cualquier UPDATE que modifique `sujeto_tipo`, `sujeto_id`, `atributo`, `valor`, `cita_textual` o `fuente_id` (y, por coherencia, `id`, `version`, `reemplaza_a_id` y `celda_id`). Solo se permiten cambios de `es_historico`, de `vigencia` (valor derivado de las fechas de la fuente, que R-06.7 exige recalcular cuando cambia `fecha_dato`) y de los campos de validación del usuario: `estado_evidencia`, `fecha_validacion` y `validada_por` (R-05.4, R-14.3), según ADR-002 (enmienda E7).
+
+**Trigger `trg_afirmacion_no_borra`** (INV-6, enmienda E9): `BEFORE DELETE` que rechaza (`SIGNAL SQLSTATE '45000'`) cualquier DELETE sobre `afirmacion`: el historial no se borra. La clave de versión vigente se mantiene en aplicación: exactamente una fila del grupo con `es_historico = FALSE`.
 
 **Vista `v_afirmacion_vigente`** (INV-6, R-11.7): `SELECT … FROM afirmacion WHERE es_historico = FALSE`. El directorio, el auditor, el agente estratega y los reportes consultan esta vista; el historial completo se lee de la tabla.
 
@@ -487,12 +493,13 @@ Sin `fecha_consulta` no se guarda la fuente ni sus afirmaciones (R-06.5); `fecha
 | Campo | Tipo | Restricciones |
 |---|---|---|
 | id | INT AI PK | |
-| es_unico | TINYINT | NOT NULL, UNIQUE KEY con valor fijo 1 (impide segunda fila) |
-| cliente | VARCHAR(255) | NOT NULL |
-| oferta | TEXT | NOT NULL |
+| es_unico | TINYINT | NOT NULL, UNIQUE KEY con valor fijo 1 (impide segunda fila), CHECK (es_unico = 1) |
+| cliente | VARCHAR(255) | NOT NULL, CHECK (CHAR_LENGTH(TRIM(cliente)) > 0) (E8) |
+| pais | VARCHAR(100) | NOT NULL (enmienda E1, Día 3: P1 valida cliente, país, oferta y objetivo), CHECK (CHAR_LENGTH(TRIM(pais)) > 0) (E8) |
+| oferta | TEXT | NOT NULL, CHECK (CHAR_LENGTH(TRIM(oferta)) > 0) (E8) |
 | ruta | ENUM('R00','R01') | NOT NULL DEFAULT 'R00' |
-| objetivo | VARCHAR(500) | NOT NULL, CHECK (CHAR_LENGTH(objetivo) BETWEEN 1 AND 500) |
-| hito | VARCHAR(500) | NOT NULL, CHECK análogo |
+| objetivo | VARCHAR(500) | NOT NULL, CHECK (CHAR_LENGTH(TRIM(objetivo)) BETWEEN 1 AND 500) (E8: con TRIM, solo espacios no cuenta, R-09.5) |
+| hito | VARCHAR(500) | NOT NULL, CHECK análogo (E8) |
 | profundidad | ENUM('estandar') | NOT NULL DEFAULT 'estandar' |
 | modo | ENUM('desde_cero') | NOT NULL DEFAULT 'desde_cero' |
 | formato_reporte | ENUM('PDF') | NOT NULL DEFAULT 'PDF' |
@@ -513,7 +520,7 @@ Registra toda edición, incluida la transición R00 → R01 (R-09.2, R-09.3).
 
 #### `matriz_investigacion` y `celda_matriz`
 
-`matriz_investigacion`: id, expediente_id (FK, UNIQUE), creada al momento de crear el expediente con profundidad «estándar» (R-10.3). `celda_matriz`: id, matriz_id (FK), familia ENUM(3), nivel ENUM(3), identificador VARCHAR(100) UNIQUE en formato `familia · nivel` (p. ej. «compras de bienes · profesional»), `aplica` BOOLEAN NOT NULL, `prioridad` ENUM('baja','media','alta','critica') NOT NULL, `estado_investigacion` ENUM('no_iniciada','en_curso','parcial','completa') NOT NULL DEFAULT 'no_iniciada', `consulta_es` y `consulta_en` VARCHAR(255) NULL (consultas planificadas del D0). Exactamente 9 filas por matriz (COUNT verificado al crear). El modo «desde cero» la inicia sin datos preexistentes (R-10.4).
+`matriz_investigacion`: id, expediente_id (FK, UNIQUE), creada al momento de crear el expediente con profundidad «estándar» (R-10.3). `celda_matriz`: id, matriz_id (FK), familia ENUM(3), nivel ENUM(3), identificador VARCHAR(100) UNIQUE en formato `familia · nivel` (p. ej. «compras de bienes · profesional»), `aplica` BOOLEAN NOT NULL, `prioridad` ENUM('baja','media','alta','critica') NOT NULL, `estado_investigacion` ENUM('no_iniciada','en_curso','parcial','completa') NOT NULL DEFAULT 'no_iniciada', `consulta_es` y `consulta_en` VARCHAR(255) NULL (consultas planificadas del D0); UNIQUE (matriz_id, familia, nivel) para que no se repita una combinación familia · nivel (E8). Exactamente 9 filas por matriz (COUNT verificado al crear). El modo «desde cero» la inicia sin datos preexistentes (R-10.4).
 
 #### `accion` — **estados de acción exactos (R-21.5, R-21.6)**
 
@@ -521,7 +528,7 @@ Registra toda edición, incluida la transición R00 → R01 (R-09.2, R-09.3).
 |---|---|---|
 | id | INT AI PK | |
 | expediente_id | INT | NOT NULL, FK |
-| paso | VARCHAR(255) | NOT NULL |
+| paso | VARCHAR(255) | NOT NULL, CHECK (CHAR_LENGTH(TRIM(paso)) > 0) (E8) |
 | responsable | VARCHAR(100) | NOT NULL |
 | cargo_id | INT | NULL, FK → cargo (a quién acudir) |
 | canal_id | INT | NULL, FK → canal (por dónde) |
@@ -761,11 +768,11 @@ Las pruebas de ejemplo cubren los puntos de integración (BD, MCP, n8n, PDF) y l
 | Gemini devuelve JSON no conforme con frecuencia | Extracción bloqueada | `responseSchema` estricto, validador propio, rechazo total sin escrituras (R-15); presupuesto no consume por intentos no iniciados |
 | Inyección de instrucciones en el texto de la fuente | El extractor obedece texto ajeno | Prompt versionado que delimita el texto como dato; `contiene_instrucciones` visible; instrucciones tratadas como datos no confiables (INV-7) |
 | Actualización destructiva accidental de afirmaciones | Se pierde el rastro | Trigger `trg_afirmacion_no_sobrescribe` + rechazo en aplicación + registro del intento (INV-6) |
-| Fuga de la clave de Gemini | Compromiso del servicio | Clave solo en `.env` (ignorado por Git); mensajes de error sin fragmentos de clave, prompt ni detalles (R-15.3) |
+| Fuga de la clave de Gemini | Compromiso del servicio | Clave solo en `app/config.php` (ignorado por Git; se versiona `app/config.example.php` sin valores reales, enmienda E7); mensajes de error sin fragmentos de clave, prompt ni detalles (R-15.3) |
 | Escritura desde n8n o el MCP | Corrupción de la base | Usuario MySQL del MCP con solo SELECT; credenciales de escritura solo en la app; revisión estática en pruebas (R-22) |
 | Confusión entre pertinencia y confianza | El usuario actúa sobre datos débiles | Valoraciones separadas y visibles en cada paso del plan y del PDF (R-20.2) |
 | Generación de PDF parcial o con acentos rotos | Reporte inutilizable | dompdf con utf8mb4; a fallo, error y ningún archivo (R-08.5) |
-| Puerto 81/3307 distintos de los habituales | Rutas rotas en despliegue | `BASE_URL` desde `.env`; host/puerto/usuario de MySQL desde `.env` (tech.md) |
+| Puerto 81/3307 distintos de los habituales | Rutas rotas en despliegue | `BASE_URL` y host/puerto/usuario/contraseña de MySQL desde `app/config.php` (en `.gitignore`; se versiona `app/config.example.php` sin valores reales) (tech.md, enmiendas E4 y E7) |
 | Datos personales indebidos (Ley 29733) | Riesgo legal | INV-8: sin campos de correo/teléfono; personas reales solo de fuente oficial; `DEMO-` para lo demás |
 | Seis días de desarrollo | Alcance desbordado | Seis componentes cerrados, fuera de alcance explícito en `product.md`; PDF y matriz sin extras gráficos |
 
@@ -778,9 +785,9 @@ Las pruebas de ejemplo cubren los puntos de integración (BD, MCP, n8n, PDF) y l
 | INV-3 | Tablas `cargo`, `persona`, `vinculo` separadas; `vinculo.cargo_id` NULL (cargo opcional); `persona` sin campo «cargo»; cargo sin titular y persona sin vínculo permitidos |
 | INV-4 | `fuente.fecha_consulta` NOT NULL, `fecha_dato` NULL con CHECK de orden |
 | INV-5 | `afirmacion.estado_evidencia` ENUM(7), `afirmacion.vigencia` ENUM(3); etiqueta «Sugerido por PREVERIX» y estilo propio en toda vista |
-| INV-6 | `version`, `es_historico`, `reemplaza_a_id` + CHECK + trigger `trg_afirmacion_no_sobrescribe` + vista `v_afirmacion_vigente` |
+| INV-6 | `version`, `es_historico`, `reemplaza_a_id` + CHECK + UNIQUE `uq_afirmacion_reemplaza` (E8) + triggers `trg_afirmacion_no_sobrescribe` y `trg_afirmacion_no_borra` (E9) + vista `v_afirmacion_vigente` |
 | INV-7 | `fuente.contiene_instrucciones`; prompts versionados en `prompts/`; texto delimitado como dato; rechazo `no_en_texto` |
-| INV-8 | `persona.identificador` con CHECK `^DEMO-[0-9]{3,}$` cuando `es_simulada`; cero columnas de correo/teléfono en el esquema |
+| INV-8 | `persona.identificador` con CHECK `^DEMO-[0-9]{3,}$` cuando `es_simulada`; `cargo.codigo` y `fuente.codigo` con CHECK `DEMO-%` cuando son simulados (enmiendas E2, E3); persona simulada sin fuente oficial y fuente simulada nunca `oficial_cliente` (E8); cero columnas de correo/teléfono en el esquema |
 
 | Requisito | Componente(s) del diseño |
 |---|---|

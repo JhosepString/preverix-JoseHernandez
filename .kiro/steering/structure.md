@@ -11,7 +11,6 @@ El repositorio vive en `C:\laragon\www\preverix-JoseHernandez`, de modo que Lara
 preverix-JoseHernandez/
 ├─ README.md
 ├─ .gitignore
-├─ .env.example              # variables sin valores (desde el Día 3)
 ├─ .kiro/
 │  ├─ steering/              # product.md, tech.md, structure.md, reglas-preverix.md
 │  └─ specs/preverix-pmv/    # requirements.md, design.md, tasks.md
@@ -20,6 +19,8 @@ preverix-JoseHernandez/
 │  ├─ validacion.md
 │  └─ adr/                   # ADR-NNN-tema.md
 ├─ app/                      # aplicación PHP (desde el Día 3)
+│  ├─ config.example.php     # MySQL, BASE_URL y GEMINI_API_KEY sin valores reales (versionado)
+│  ├─ config.php             # configuración real (en .gitignore, no se sube)
 │  ├─ public/                # index.php, css/, js/  (punto de entrada web)
 │  ├─ controllers/
 │  ├─ models/
@@ -27,7 +28,7 @@ preverix-JoseHernandez/
 │  └─ services/              # GeminiClient.php, Extractor.php, Auditor.php
 ├─ database/
 │  ├─ schema.sql             # tablas, restricciones y triggers
-│  └─ seed_demo.sql          # datos de prueba con prefijo DEMO-
+│  └─ seed.sql               # datos semilla: organización y 3 fuentes oficiales reales; lo demás DEMO-
 ├─ mcp/                      # servidor MCP en Python, solo lectura (Día 4)
 ├─ n8n/                      # flujos exportados en JSON (Día 5)
 └─ prompts/                  # biblioteca de instrucciones versionada (Día 4)

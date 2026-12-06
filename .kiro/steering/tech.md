@@ -20,8 +20,8 @@ El curso indica XAMPP; en este proyecto se usa **Laragon** con autorización de 
 | URL local | `http://localhost:81/preverix-JoseHernandez/app/public/` |
 | Administración de BD | HeidiSQL (incluido en Laragon) o phpMyAdmin |
 
-- Host, puerto, base de datos, usuario y contraseña de MySQL se leen de `.env`; nunca se escriben fijos en el código, para que la aplicación funcione igual en Laragon o en XAMPP.
-- Toda URL interna se arma desde una constante `BASE_URL` definida en `.env`, porque el puerto 81 rompe las rutas escritas a mano.
+- Host, puerto, base de datos, usuario y contraseña de MySQL se leen de `app/config.php` (en `.gitignore`; se versiona `app/config.example.php` sin valores reales); nunca se escriben fijos en el código, para que la aplicación funcione igual en Laragon o en XAMPP.
+- Toda URL interna se arma desde una constante `BASE_URL` definida en `app/config.php`, porque el puerto 81 rompe las rutas escritas a mano.
 
 ## Capas
 | Capa | Tecnología | Notas |
@@ -42,8 +42,8 @@ El curso indica XAMPP; en este proyecto se usa **Laragon** con autorización de 
 Node.js/Express como backend, Laravel u otros frameworks PHP, React/Vue/Angular, PostgreSQL, MongoDB, SQLite, Firebase, Docker, servicios de pago, ORMs, y cualquier LLM distinto de Gemini.
 
 ## Secretos y configuración
-- La clave de Gemini y las credenciales de MySQL viven en `.env` (ignorado por Git). Se versiona solo `.env.example` con las variables vacías:
-  `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS`, `DB_USER_LECTURA`, `DB_PASS_LECTURA`, `GEMINI_API_KEY`, `BASE_URL`.
+- Toda la configuración vive en `app/config.php` (ignorado por Git). Se versiona solo `app/config.example.php` sin valores reales, con: `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS`, `DB_USER_LECTURA`, `DB_PASS_LECTURA`, `BASE_URL` y, desde el Día 4, `GEMINI_API_KEY`.
+- La clase `Database` ejecuta al conectar `SET SESSION sql_mode` con `STRICT_ALL_TABLES`, para que un valor fuera de un ENUM o un CHECK sea error y no se convierta en silencio.
 - Ninguna clave aparece en código, documentos ni commits.
 
 ## Restricciones de calidad

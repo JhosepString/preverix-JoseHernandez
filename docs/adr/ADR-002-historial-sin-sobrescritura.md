@@ -11,7 +11,8 @@ En PREVERIX un dato cambia con el tiempo: un cargo cambia de título, una fuente
 Las afirmaciones se versionan **en la misma tabla, solo agregando filas**:
 - `afirmacion` tiene los campos `version` (INT, empieza en 1), `es_historico` (BOOLEAN) y `reemplaza_a_id` (FK opcional a la misma tabla).
 - Corregir una afirmación = **insertar** una fila nueva con `version = anterior + 1` y `reemplaza_a_id` apuntando a la anterior, y marcar la anterior con `es_historico = TRUE`, todo dentro de una transacción.
-- Un trigger `BEFORE UPDATE` (`trg_afirmacion_no_sobrescribe`) en `afirmacion` rechaza (`SIGNAL SQLSTATE '45000'`) cualquier cambio en `sujeto_tipo`, `sujeto_id`, `atributo`, `valor`, `cita_textual` o `fuente_id`. Solo se pueden actualizar `es_historico` y los campos de la validación del usuario (`estado_evidencia`, `fecha_validacion`, `validada_por`), que R-05.4 y R-14.3 necesitan para resolver conflictos y aprobar sugerencias.
+- Un trigger `BEFORE UPDATE` (`trg_afirmacion_no_sobrescribe`) en `afirmacion` rechaza (`SIGNAL SQLSTATE '45000'`) cualquier cambio en `sujeto_tipo`, `sujeto_id`, `atributo`, `valor`, `cita_textual` o `fuente_id`. Solo se pueden actualizar `es_historico`, `vigencia` y los campos de la validación del usuario (`estado_evidencia`, `fecha_validacion`, `validada_por`), que R-05.4 y R-14.3 necesitan para resolver conflictos y aprobar sugerencias. `vigencia` se admite porque es un valor derivado de las fechas de la fuente, no contenido de la afirmación, y R-06.7 exige recalcularla cuando cambia `fecha_dato` (enmienda E7, Día 3).
+- Un trigger `BEFORE DELETE` (`trg_afirmacion_no_borra`) en `afirmacion` rechaza (`SIGNAL SQLSTATE '45000'`) cualquier `DELETE`: el historial no se borra, igual que no se sobrescribe (enmienda E9, Día 3).
 - El directorio muestra solo filas con `es_historico = FALSE`; la pantalla de detalle muestra la cadena completa de versiones.
 
 ## Alternativas descartadas
@@ -24,4 +25,4 @@ Las afirmaciones se versionan **en la misma tabla, solo agregando filas**:
 ## Consecuencias
 - **Positivas:** la historia completa vive en una sola tabla; INV-6 lo garantiza la base de datos y no solo el código; el auditor puede contar versiones y detectar datos muy corregidos.
 - **Negativas:** la tabla crece con cada corrección; todas las consultas del directorio deben filtrar `es_historico = FALSE` (se resuelve con una vista `v_afirmacion_vigente`); la corrección requiere transacción.
-- **Elementos de design.md afectados:** tabla `afirmacion` (campos `version`, `es_historico`, `reemplaza_a_id`), trigger `trg_afirmacion_no_sobrescribe`, vista `v_afirmacion_vigente`, vista `afirmacion_detalle.php`.
+- **Elementos de design.md afectados:** tabla `afirmacion` (campos `version`, `es_historico`, `reemplaza_a_id`), triggers `trg_afirmacion_no_sobrescribe` y `trg_afirmacion_no_borra`, vista `v_afirmacion_vigente`, vista `afirmacion_detalle.php`.

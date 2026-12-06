@@ -14,10 +14,10 @@ Cada tarea cita los requisitos R-NN que implementa. Las tareas de prueba citan a
   - [ ] 1.1 Crear `database/schema.sql` con las 17 tablas del diseño (`organizacion`, `sede`, `cargo`, `persona`, `vinculo`, `fuente`, `afirmacion`, `expediente`, `historial_expediente`, `matriz_investigacion`, `celda_matriz`, `accion`, `canal`, `rfq`, `registro_rechazo`, `sesion_gemini`, `fuente_celda`) con todas las restricciones: `afirmacion.fuente_id` NOT NULL + FK (INV-1), CHECK `version >= 1` y `reemplaza_a_id` no nulo si `version > 1` (INV-6), ENUM de 7 estados de evidencia y 3 de vigencia (INV-5), CHECK `^DEMO-[0-9]{3,}$` en persona simulada y cero columnas correo/teléfono (INV-8), CHECK de fechas `fecha_dato <= fecha_consulta` (INV-4), `expediente.es_unico` UNIQUE (R-09.4)
     - Juego de caracteres `utf8mb4`, cotejamiento `utf8mb4_unicode_ci`, fechas ISO 8601
     - _Requirements: R-01.4, R-02, R-06.8, R-07.4, R-09.4, R-11.3_
-  - [ ] 1.2 Crear los triggers `trg_afirmacion_no_sobrescribe` (SIGNAL en UPDATE de `sujeto_tipo`, `sujeto_id`, `atributo`, `valor`, `cita_textual` o `fuente_id`; solo admite cambios en `es_historico`, `estado_evidencia`, `fecha_validacion` y `validada_por`, según ADR-002) y `trg_fuente_celda_max3` (rechaza la 4.ª fuente por celda), y la vista `v_afirmacion_vigente` (`es_historico = FALSE`)
+  - [ ] 1.2 Crear los triggers `trg_afirmacion_no_sobrescribe` (SIGNAL en UPDATE de `sujeto_tipo`, `sujeto_id`, `atributo`, `valor`, `cita_textual` o `fuente_id`; solo admite cambios en `es_historico`, `vigencia`, `estado_evidencia`, `fecha_validacion` y `validada_por`, según ADR-002), `trg_afirmacion_no_borra` (rechaza todo DELETE, E9) y `trg_fuente_celda_max3` (rechaza la 4.ª fuente por celda), y la vista `v_afirmacion_vigente` (`es_historico = FALSE`)
     - _Requirements: R-03.3, R-11.4_
-  - [ ] 1.3 Crear `database/seed_demo.sql` con datos de prueba exclusivamente `DEMO-` (organización cliente, 9 celdas de la matriz con identificador `familia · nivel`, cargos/personas simulados, fuente de ejemplo)
-    - Sin datos reales de Las Bambas; marcadores DEMO- evidentes (reglas del reto)
+  - [ ] 1.3 Crear `database/seed.sql` con datos semilla (organización cliente, 9 celdas de la matriz con identificador `familia · nivel`, cargos/personas simulados, fuentes oficiales y simuladas)
+    - La organización y sus 3 fuentes oficiales son reales, con enlace y fecha de consulta; todo lo demás es simulado con DEMO- (Documento 3, sección 3.2)
     - _Requirements: R-10.3, R-10.4_
   - [ ] 1.4 Prueba de integración de BD: INSERT de afirmación con fuente inexistente falla por FK; UPDATE destructivo rebota en el trigger; `information_schema` devuelve cero columnas correo/email/telefono en persona _(opcional)_
     - Prueba de integración sobre el esquema ejecutado en MySQL 8.4 (puerto 3307)
@@ -25,8 +25,8 @@ Cada tarea cita los requisitos R-NN que implementa. Las tareas de prueba citan a
     - _Requirements: R-01.4, R-07.4, R-11.4_
 
 - [ ] 2. Esqueleto de la aplicación PHP MVC
-  - [ ] 2.1 Crear la estructura `app/public`, `app/controllers`, `app/models`, `app/services`, `app/views`, el `index.php` como punto de entrada, el enrutador simple, `Database.php` (PDO, consultas preparadas, credenciales desde `.env`) y `.env.example` con las 9 variables (`DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS`, `DB_USER_LECTURA`, `DB_PASS_LECTURA`, `GEMINI_API_KEY`, `BASE_URL`)
-    - Constante `BASE_URL` para armar toda URL interna (puerto 81)
+  - [ ] 2.1 Crear la estructura `app/public`, `app/controllers`, `app/models`, `app/services`, `app/views`, el `index.php` como punto de entrada, el enrutador simple, `Database.php` (PDO, consultas preparadas, credenciales desde `app/config.php`, `SET SESSION sql_mode` con `STRICT_ALL_TABLES` al conectar) y `app/config.example.php` sin valores reales con las 9 variables (`DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS`, `DB_USER_LECTURA`, `DB_PASS_LECTURA`, `GEMINI_API_KEY`, `BASE_URL`)
+    - Constante `BASE_URL` (definida en `app/config.php`) para armar toda URL interna (puerto 81)
     - _Requirements: R-09, R-12 (infraestructura transversal)_
   - [ ] 2.2 Crear el layout HTML/CSS base sin frameworks, con las clases de estilo diferenciadas por estado de evidencia: la etiqueta «Sugerido por PREVERIX» y su estilo propio (borde/fondo/icono) nunca compartidos con `confirmado_cliente`, `validado_usuario` ni `corroborado_independiente`
     - _Requirements: R-14.1, R-14.2_
@@ -64,7 +64,7 @@ Cada tarea cita los requisitos R-NN que implementa. Las tareas de prueba citan a
     - [ ] 4.7.11 Prueba de ejemplo INV-3: un cargo se guarda sin titular, una persona se guarda sin vínculo, un vínculo con `cargo_id` NULL se acepta, un vínculo con persona inexistente se rechaza sin crear filas y `persona` no tiene columna «cargo». **Validates: R-02.2, R-02.5, R-02.6, R-02.7 · INV-3** _(opcional)_
   - [ ] 4.9 Implementar `EvidenciaController` + vistas `evidencias.php` y `afirmacion_detalle.php`: registro de fuentes y afirmaciones, ficha de la fuente con `contiene_instrucciones` visible, vista de conflicto con todos los valores y la etiqueta «Pendiente o en conflicto», validación de un valor en conflicto, corrección como nueva versión e historial de versiones de la más reciente a la más antigua
     - _Requirements: R-01.5, R-05.3, R-05.4, R-11.1, R-11.2, R-16.7_
-  - [ ] 4.8 Checkpoint Día 3 — Ejecutar `vendor/bin/phpunit` (una pasada) y cargar `schema.sql` + `seed_demo.sql` en MySQL 8.4; preguntar al usuario si surgen dudas.
+  - [ ] 4.8 Checkpoint Día 3 — Ejecutar `vendor/bin/phpunit` (una pasada) y cargar `schema.sql` + `seed.sql` en MySQL 8.4; preguntar al usuario si surgen dudas.
 
 - [ ] 6. Directorio familia × nivel y aprobación de sugerencias (Componente 3)
   - [ ] 6.1 Implementar `DirectorioController` + `directorio.php`: tabla 3 × 3 siempre completa, conteos por estado con conteo separado por estado presente, «Sin afirmaciones registradas» (conteo 0) distinta de «sin resultados bajo el filtro activo», marca «respaldada oficialmente» solo con `confirmado_cliente`/`validado_usuario`, filtros combinables por 7 estados y 3 vigencias
@@ -82,7 +82,7 @@ Cada tarea cita los requisitos R-NN que implementa. Las tareas de prueba citan a
     - _Requirements: R-16.2, R-16.4_
 
 - [ ] 10. `GeminiClient` y `SchemaValidator`
-  - [ ] 10.1 Implementar `GeminiClient.php`: cURL con timeout de 30 s, `responseMimeType: application/json` + `responseSchema` pactado (contratos JSON del diseño), clave solo desde `.env`, mensajes de error sin clave/prompt/detalles internos
+  - [ ] 10.1 Implementar `GeminiClient.php`: cURL con timeout de 30 s, `responseMimeType: application/json` + `responseSchema` pactado (contratos JSON del diseño), clave solo desde `app/config.php`, mensajes de error sin clave/prompt/detalles internos
     - _Requirements: R-15.1, R-15.3, R-15.4_
   - [ ] 10.2 Implementar `SchemaValidator.php`: validación de la respuesta decodificada contra el esquema (campos, tipos, obligatoriedad); fallo → rechazo completo con «respuesta no conforme al esquema», transacción revertida, expediente igual
     - _Requirements: R-15.1, R-15.2, R-15.6_
@@ -149,13 +149,13 @@ Cada tarea cita los requisitos R-NN que implementa. Las tareas de prueba citan a
     - _Requirements: R-01, R-02, R-05, R-06, R-07, R-11, R-12, R-16_
 
 - [ ] 25. Seguridad
-  - [ ] 25.1 Revisión estática de seguridad: cero endpoints de envío de correos o mensajes (R-21.4); credenciales de escritura ausentes del MCP y de los flujos n8n (R-22.1, R-22.5); `.env` en `.gitignore` y solo `.env.example` versionado; toda validación repetida en PHP y MySQL (ENUM/CHECK/FK); consultas preparadas en todos los modelos
+  - [ ] 25.1 Revisión estática de seguridad: cero endpoints de envío de correos o mensajes (R-21.4); credenciales de escritura ausentes del MCP y de los flujos n8n (R-22.1, R-22.5); `app/config.php` en `.gitignore` y solo `app/config.example.php` versionado; toda validación repetida en PHP y MySQL (ENUM/CHECK/FK); consultas preparadas en todos los modelos
     - _Requirements: R-15.3, R-21.4, R-22.1, R-22.5_
   - [ ] 25.2 Verificar que los mensajes de error de Gemini/extractor no exponen clave, prompt ni detalles internos, y que el texto de las fuentes se trata como dato en todas las vistas (echo escapado)
     - _Requirements: R-15.3, R-16.2_
 
 - [ ] 26. Despliegue y puesta en marcha en Laragon
-  - [ ] 26.1 Guía de puesta en marcha (`README.md`): clonar en `C:\laragon\www\preverix-JoseHernandez`, copiar `.env.example` → `.env`, crear la BD y usuarios (escritura + SELECT), cargar `schema.sql` y `seed_demo.sql`, Composer install, arrancar el MCP (puerto 3307) y n8n, URL `http://localhost:81/preverix-JoseHernandez/app/public/`
+  - [ ] 26.1 Guía de puesta en marcha (`README.md`): clonar en `C:\laragon\www\preverix-JoseHernandez`, copiar `app/config.example.php` → `app/config.php`, crear la BD y usuarios (escritura + SELECT), cargar `schema.sql` y `seed.sql`, Composer install, arrancar el MCP (puerto 3307) y n8n, URL `http://localhost:81/preverix-JoseHernandez/app/public/`
     - Verificación final de puertos 81/3307 y de `BASE_URL`
     - _Requirements: R-09, R-22 (despliegue de todos los componentes)_
   - [ ] 26.2 Checkpoint final — Suite PHPUnit en verde, auditor y agente ejecutados end-to-end con datos DEMO-, PDF generado, revisión de seguridad sin hallazgos; preguntar al usuario si surgen dudas.
@@ -163,7 +163,7 @@ Cada tarea cita los requisitos R-NN que implementa. Las tareas de prueba citan a
 - [ ] 28. Documentación y Git
   - [ ] 28.1 Actualizar `docs/validacion.md` con la matriz requisito → tarea → prueba (los 22 requisitos y los 8 invariantes verificados), y los ADR necesarios para decisiones del día (siguiendo ADR-001/ADR-002)
     - _Requirements: R-01–R-22 (trazabilidad)_
-  - [ ] 28.2 Commits pequeños con mensaje en español a lo largo de todos los días (rama `dia-N-descripcion`), push al repositorio GitHub público, `.env` jamás versionado
+  - [ ] 28.2 Commits pequeños con mensaje en español a lo largo de todos los días (rama `dia-N-descripcion`), push al repositorio GitHub público, `app/config.php` jamás versionado
     - Convención de ramas de `structure.md`
     - _Requirements: transversal (tech.md, structure.md)_
 
