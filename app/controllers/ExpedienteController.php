@@ -57,6 +57,7 @@ final class ExpedienteController
             'errores'    => $errores,
             'flash'      => $flash,
             'historial'  => $expediente !== null ? $modelo->historial((int) $expediente['id']) : [],
+            'acciones'   => $expediente !== null ? $modelo->acciones((int) $expediente['id']) : [],
         ], 'P1 · Ficha de expediente');
     }
 }

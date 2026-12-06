@@ -3,10 +3,10 @@
 /** @var string $titulo */
 $rutaActual = $_GET['r'] ?? 'inicio';
 $menu = [
-    'expediente' => 'P1 · Ficha de expediente',
-    'directorio' => 'P2 · Directorio',
-    'detalle'    => 'P3 · Detalle con evidencia',
-    'afirmacion' => 'P4 · Registrar o corregir afirmación',
+    'expediente' => ['P1', 'Expediente'],
+    'directorio' => ['P2', 'Directorio'],
+    'detalle'    => ['P3', 'Detalle con evidencia'],
+    'afirmacion' => ['P4', 'Registrar / corregir'],
 ];
 ?><!doctype html>
 <html lang="es">
@@ -18,18 +18,25 @@ $menu = [
 </head>
 <body>
   <header class="cabecera">
-    <a class="marca" href="<?= e(url()) ?>">PREVERIX <small>Mejor prever que corregir</small></a>
-    <nav class="menu" aria-label="Pantallas">
-      <?php foreach ($menu as $ruta => $texto): ?>
-        <a href="<?= e(url($ruta)) ?>"<?= $rutaActual === $ruta ? ' class="activo" aria-current="page"' : '' ?>><?= e($texto) ?></a>
-      <?php endforeach; ?>
-    </nav>
+    <div class="cabecera-interior">
+      <a class="marca" href="<?= e(url()) ?>">
+        <span class="marca-nombre">PREVERIX</span>
+        <span class="marca-lema">Mejor prever que corregir</span>
+      </a>
+      <nav class="pestanas" aria-label="Pantallas">
+        <?php foreach ($menu as $ruta => [$codigo, $texto]): ?>
+          <a href="<?= e(url($ruta)) ?>" class="pestana<?= $rutaActual === $ruta ? ' activa" aria-current="page' : '' ?>">
+            <span class="pestana-codigo"><?= e($codigo) ?></span><span class="pestana-texto"><?= e($texto) ?></span>
+          </a>
+        <?php endforeach; ?>
+      </nav>
+    </div>
   </header>
-  <main class="contenido">
+  <main class="contenedor">
     <?= $contenido ?>
   </main>
   <footer class="pie">
-    PMV · caso único Minera Las Bambas · Día 3 (sin IA en el producto). Los registros con código DEMO- son simulados.
+    PREVERIX · PMV · caso único Minera Las Bambas · Día 3, sin IA dentro del producto. Los registros con código DEMO- son simulados.
   </footer>
 </body>
 </html>

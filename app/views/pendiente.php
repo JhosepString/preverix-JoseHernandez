@@ -1,5 +1,9 @@
 <?php
 /** @var string $pantalla */
 ?>
-<h1><?= e($pantalla) ?></h1>
-<p class="aviso">Esta pantalla todavía no está construida.</p>
+<div class="pagina">
+  <header class="pagina-cabecera">
+    <h1 class="pagina-titulo"><?= e($pantalla) ?></h1>
+  </header>
+  <p class="aviso aviso-info"><span>Esta pantalla todavía no está construida.</span></p>
+</div>

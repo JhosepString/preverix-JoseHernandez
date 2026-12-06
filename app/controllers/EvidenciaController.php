@@ -13,9 +13,32 @@ final class EvidenciaController
 {
     private const TIPOS = ['cargo', 'persona'];
 
+    /** Formato «cargo:N» o «persona:N» del selector de sujeto (P3 y P4). */
+    private const PATRON_SUJETO = '/^(cargo|persona):([1-9][0-9]{0,9})$/';
+
     /** P3: afirmaciones de un cargo o una persona, atributo por atributo, con historial. */
     public function detalle(): void
     {
+        $sujetos = new SujetoModel();
+        $listas = ['cargos' => $sujetos->listarCargos(), 'personas' => $sujetos->listarPersonas()];
+
+        // Sin parámetros (p. ej. desde el menú): solo el selector, con código 200.
+        if (!isset($_GET['tipo']) && !isset($_GET['id']) && !isset($_GET['sujeto'])) {
+            renderizar('afirmacion_detalle', $listas + ['sujeto' => null, 'seleccion' => ''], 'P3 · Detalle con evidencia');
+            return;
+        }
+
+        // El selector sin JS envía «sujeto=cargo:N»: se valida y se redirige a ?tipo=…&id=…
+        if (isset($_GET['sujeto']) && !isset($_GET['tipo']) && !isset($_GET['id'])) {
+            $valor = $_GET['sujeto'];
+            if (!is_string($valor) || !preg_match(self::PATRON_SUJETO, $valor, $m)) {
+                $this->noEncontrado('Indique un cargo o una persona válidos desde el directorio.');
+                return;
+            }
+            header('Location: ' . url('detalle', ['tipo' => $m[1], 'id' => (int) $m[2]]));
+            exit;
+        }
+
         $tipo = $_GET['tipo'] ?? '';
         $id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
         if (!is_string($tipo) || !in_array($tipo, self::TIPOS, true) || $id === false) {
@@ -23,7 +46,6 @@ final class EvidenciaController
             return;
         }
 
-        $sujetos = new SujetoModel();
         if ($tipo === 'cargo') {
             $sujeto = $sujetos->cargo($id);
             $relacionados = $sujeto !== null ? $sujetos->titularesDeCargo($id) : [];
@@ -40,9 +62,10 @@ final class EvidenciaController
         $flash = $_SESSION['flash'] ?? null;
         unset($_SESSION['flash']);
 
-        renderizar('afirmacion_detalle', [
+        renderizar('afirmacion_detalle', $listas + [
             'tipo'         => $tipo,
             'sujeto'       => $sujeto,
+            'seleccion'    => $tipo . ':' . $id,
             'relacionados' => $relacionados,
             'atributos'    => $atributos,
             'flash'        => $flash,
@@ -101,6 +124,13 @@ final class EvidenciaController
         } else {
             $d = ['sujeto' => '', 'atributo' => '', 'valor' => '', 'cita_textual' => '',
                   'fuente_id' => '', 'estado_evidencia' => ''];
+            // Solo en GET y en modo registrar: precarga el sujeto que llega desde P3
+            // (?sujeto=cargo:N). Si no es válido o no existe, se ignora.
+            $propuesto = $_GET['sujeto'] ?? null;
+            if (is_string($propuesto) && preg_match(self::PATRON_SUJETO, $propuesto, $m)
+                && $sujetos->sujeto($m[1], (int) $m[2]) !== null) {
+                $d['sujeto'] = $propuesto;
+            }
         }
         if ($esCorreccion) {
             // En una corrección el sujeto y el atributo no se cambian: salen de la base.

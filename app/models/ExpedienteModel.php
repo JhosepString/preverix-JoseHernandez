@@ -206,6 +206,18 @@ final class ExpedienteModel
         return count($cambios);
     }
 
+    /** Acciones del plan R01 del expediente, solo lectura (P1). */
+    public function acciones(int $expedienteId): array
+    {
+        return Database::consultar(
+            'SELECT id, paso, responsable, estado_accion
+               FROM accion
+              WHERE expediente_id = :expediente_id
+              ORDER BY id',
+            [':expediente_id' => $expedienteId]
+        );
+    }
+
     public function historial(int $expedienteId): array
     {
         return Database::consultar(

@@ -9,11 +9,17 @@ require_once APP_DIR . '/models/DirectorioModel.php';
  */
 final class DirectorioController
 {
+    /** Vistas rápidas admitidas en ?vista= (lista blanca). */
+    private const VISTAS = ['brechas'];
+
     public function mostrar(): void
     {
         $filtros = DirectorioModel::filtrosDesde($_GET);
         $filtraEvidencia = $filtros['estado'] !== [] || $filtros['vigencia'] !== [];
         $filtraCargo = $filtros['familia'] !== [] || $filtros['nivel'] !== [];
+        // «Brechas» (V3): solo cargos sin titular y personas sin cargo (INV-3).
+        $vista = $_GET['vista'] ?? '';
+        $soloBrechas = is_string($vista) && in_array($vista, self::VISTAS, true);
 
         $modelo = new DirectorioModel();
         $afirmacionesCargo = $modelo->afirmacionesPorSujeto('cargo', $filtros);
@@ -28,6 +34,9 @@ final class DirectorioController
             $id = (int) $cargo['id'];
             $cargo['afirmaciones'] = $afirmacionesCargo[$id] ?? [];
             $cargo['titulares'] = $titulares[$id] ?? [];
+            if ($soloBrechas && $cargo['titulares'] !== []) {
+                continue;
+            }
             if (!$filtraEvidencia || $cargo['afirmaciones'] !== []) {
                 $cargos[] = $cargo;
             }
@@ -38,13 +47,17 @@ final class DirectorioController
             $id = (int) $persona['id'];
             $persona['afirmaciones'] = $afirmacionesPersona[$id] ?? [];
             $persona['cargos'] = $cargosDePersona[$id] ?? [];
+            if ($soloBrechas && $persona['cargos'] !== []) {
+                continue;
+            }
             if (!$filtraEvidencia || $persona['afirmaciones'] !== []) {
                 $personas[] = $persona;
             }
         }
 
-        // La organización no tiene familia ni nivel: con esos filtros no se muestra.
-        $organizacion = $filtraCargo ? null : $modelo->organizacion();
+        // La organización no tiene familia ni nivel: con esos filtros, o en la
+        // vista de brechas, no se muestra.
+        $organizacion = ($filtraCargo || $soloBrechas) ? null : $modelo->organizacion();
         $afirmacionesOrganizacion = $organizacion !== null
             ? ($modelo->afirmacionesPorSujeto('organizacion', $filtros)[(int) $organizacion['id']] ?? [])
             : [];
@@ -53,6 +66,7 @@ final class DirectorioController
             'filtros'                  => $filtros,
             'filtraEvidencia'          => $filtraEvidencia,
             'filtraCargo'              => $filtraCargo,
+            'soloBrechas'              => $soloBrechas,
             'organizacion'             => $organizacion,
             'afirmacionesOrganizacion' => $afirmacionesOrganizacion,
             'cargos'                   => $cargos,

@@ -74,7 +74,7 @@ const ESTADOS_EVIDENCIA = [
 const VIGENCIAS = [
     'vigente'            => 'Vigente',
     'vigencia_pendiente' => 'Vigencia pendiente',
-    'historico'          => 'Histórico',
+    'historico'          => 'Dato histórico',
 ];
 
 /** Etiqueta de estado de evidencia; cada estado tiene su propia clase CSS. */
