@@ -87,6 +87,18 @@ function etiquetaSimulado(): string
     return '<span class="etiqueta simulado" title="Dato simulado (código DEMO-)">Simulado</span>';
 }
 
+/** INV-8: un registro es simulado si su código o identificador empieza por DEMO-. */
+function esCodigoDemo(?string $codigo): bool
+{
+    return $codigo !== null && str_starts_with($codigo, 'DEMO-');
+}
+
+/** Devuelve la etiqueta «Simulado» solo si el código es DEMO-. */
+function etiquetaSiSimulado(?string $codigo): string
+{
+    return esCodigoDemo($codigo) ? etiquetaSimulado() : '';
+}
+
 // ---------------------------------------------------------------------
 // Protección CSRF para los formularios (P1 y P4)
 // ---------------------------------------------------------------------
