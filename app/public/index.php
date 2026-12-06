@@ -20,6 +20,7 @@ require $archivoConfig;
 require APP_DIR . '/models/Database.php';
 require APP_DIR . '/views/helpers.php';
 
+date_default_timezone_set('America/Lima');
 session_start();
 
 // ruta => [título, controlador, método]
