@@ -93,6 +93,9 @@ CREATE TABLE fuente (
   CONSTRAINT chk_fuente_enlace       CHECK (CHAR_LENGTH(TRIM(enlace)) > 0),
   -- INV-4 / R-06.6: la fecha del dato no puede ser posterior a la consulta
   CONSTRAINT chk_fuente_fechas       CHECK (fecha_dato IS NULL OR fecha_dato <= fecha_consulta),
+  -- INV-4 sin depender del sql_mode (E10): sin modo estricto, omitir
+  -- fecha_consulta guardaría 0000-00-00; este CHECK lo rechaza.
+  CONSTRAINT chk_fuente_consulta_valida CHECK (fecha_consulta >= '1900-01-01'),
   -- INV-8 (E3): toda fuente simulada lleva código DEMO-
   CONSTRAINT chk_fuente_demo         CHECK (es_simulada = 0 OR (codigo IS NOT NULL AND codigo LIKE 'DEMO-%')),
   -- Documento 3, 3.3: un dato inventado nunca se atribuye a una fuente oficial real
@@ -380,6 +383,35 @@ BEGIN
   OR NOT (NEW.celda_id       <=> OLD.celda_id) THEN
     SIGNAL SQLSTATE '45000'
       SET MESSAGE_TEXT = 'INV-6: una afirmacion no se sobrescribe; registre una version nueva';
+  END IF;
+  -- R-04 (E10): al cambiar el estado a confirmado_cliente, la fuente debe ser oficial_cliente.
+  IF NOT (NEW.estado_evidencia <=> OLD.estado_evidencia)
+     AND NEW.estado_evidencia = 'confirmado_cliente'
+     AND EXISTS (SELECT 1 FROM fuente WHERE id = NEW.fuente_id AND tipo <> 'oficial_cliente') THEN
+    SIGNAL SQLSTATE '45000'
+      SET MESSAGE_TEXT = 'R-04: confirmado_cliente exige una fuente oficial_cliente';
+  END IF;
+END$$
+
+-- R-04 (E10): confirmado_cliente solo con una fuente oficial_cliente, también
+-- en inserciones directas y sin modo estricto. Si la fuente no existe, la
+-- clave foránea es la que rechaza la fila (INV-1).
+-- INV-5 (E10): sin modo estricto, una columna ENUM omitida llega como NULL a
+-- este trigger BEFORE INSERT y recién después recibe el primer valor del ENUM
+-- (confirmado_cliente / vigente), así que la comprobación de R-04 no la vería.
+-- Por eso primero se exige que estado_evidencia y vigencia vengan explícitos.
+CREATE TRIGGER trg_afirmacion_r04
+BEFORE INSERT ON afirmacion
+FOR EACH ROW
+BEGIN
+  IF NEW.estado_evidencia IS NULL OR NEW.vigencia IS NULL THEN
+    SIGNAL SQLSTATE '45000'
+      SET MESSAGE_TEXT = 'INV-5: estado_evidencia y vigencia son obligatorios';
+  END IF;
+  IF NEW.estado_evidencia = 'confirmado_cliente'
+     AND EXISTS (SELECT 1 FROM fuente WHERE id = NEW.fuente_id AND tipo <> 'oficial_cliente') THEN
+    SIGNAL SQLSTATE '45000'
+      SET MESSAGE_TEXT = 'R-04: confirmado_cliente exige una fuente oficial_cliente';
   END IF;
 END$$
 

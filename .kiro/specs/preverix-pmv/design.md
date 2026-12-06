@@ -807,3 +807,7 @@ Las pruebas de ejemplo cubren los puntos de integración (BD, MCP, n8n, PDF) y l
 | R-18, R-19 | Flujo n8n del auditor + clasificador de celdas |
 | R-20, R-21 | Agente estratega (MCP SELECT), `accion`, `rfq` |
 | R-22 | Servidor MCP Python, usuario solo SELECT, aislamiento de credenciales |
+
+## Enmiendas
+
+- **E10** (Día 3): CHECK de fecha_consulta y trigger R-04 en la base, para que INV-4 y R-04 no dependan del modo estricto, y trigger que exige estado y vigencia explícitos.
