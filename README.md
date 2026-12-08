@@ -6,7 +6,7 @@
 ## Integrantes
 | Integrante | Responsable de |
 |---|---|
-| Hernández Hernández José Antonio | Steering, requirements.md, design.md, ADR y validación; base de datos, semilla y aplicación PHP (Día 3) |
+| Hernández Hernández José Antonio | Steering, requirements.md, design.md, ADR y validación; base de datos, semilla y aplicación PHP (Día 3); prompt del extractor, pruebas E1–E5 y validación del motor de IA (Día 4) |
 
 ## Qué es el PMV
 PREVERIX ayuda a un proveedor de productos FRP (rejillas, plataformas y tuberías) a entrar a Minera Las Bambas.
@@ -34,6 +34,10 @@ Un agente estratega propone el plan R01 hasta la primera solicitud de cotizació
 | Esquema de la base de datos | [database/schema.sql](database/schema.sql) |
 | Datos semilla | [database/seed.sql](database/seed.sql) |
 | Bitácora del Día 3 | [docs/bitacora-dia3.md](docs/bitacora-dia3.md) |
+| Pruebas del Día 4 (E1–E5) | [docs/pruebas-dia4.md](docs/pruebas-dia4.md) |
+| Bitácora del Día 4 | [docs/bitacora-dia4.md](docs/bitacora-dia4.md) |
+| Prompt del extractor | [prompts/](prompts/) |
+| Servidor MCP | [mcp/README.md](mcp/README.md) |
 
 ## Instalación (Día 3)
 **Requisitos:** Laragon con PHP 8.3, Apache en el puerto 81 y MySQL 8.4 en el 3307.
@@ -44,6 +48,14 @@ Un agente estratega propone el plan R01 hasta la primera solicitud de cotizació
 4. Copiar `app/config.example.php` como `app/config.php` y completar las credenciales de MySQL (`DB_USER`, `DB_PASS`). `app/config.php` está en `.gitignore` y no se sube al repositorio.
 5. Abrir <http://localhost:81/preverix-JoseHernandez/app/public/>.
 
+## Instalación del Día 4 · Motor de IA
+1. Reimportar `database/schema.sql` y luego `database/seed.sql` (el Día 4 añade las tablas `extraccion` y `descarte`, la familia «contratos» y las fuentes DEMO-F-A, DEMO-F-B y DEMO-F-C).
+2. Abrir `database/usuario_mcp.sql`, cambiar `CAMBIE_ESTA_CLAVE` por una clave propia y ejecutarlo en phpMyAdmin: crea `preverix_mcp` con **solo SELECT**.
+3. Copiar `.env.example` como `.env` en la raíz y completar `GEMINI_API_KEY`, `DB_PORT=3307` y `DB_PASS_LECTURA`. El `.env` está en `.gitignore` y el `.htaccess` de la raíz impide que Apache lo sirva.
+4. Escribir el prompt del extractor en `prompts/extractor_v1.md` (lo redacta el equipo; ver `prompts/README.md`).
+5. Servidor MCP: `python -m pip install -r mcp/requirements.txt`. VS Code lo encuentra con `.vscode/mcp.json` (ver `mcp/README.md`).
+6. Prueba del verificador sin gastar cuota (base recién importada): `php tests/probar_verificador.php`. Después reimportar `schema.sql` y `seed.sql`.
+
 ## Pantallas
 Todas las rutas se abren sobre `http://localhost:81/preverix-JoseHernandez/app/public/`.
 
@@ -53,6 +65,7 @@ Todas las rutas se abren sobre `http://localhost:81/preverix-JoseHernandez/app/p
 | P2 · Directorio | `?r=directorio` |
 | P3 · Detalle con evidencia | `?r=detalle&tipo=cargo&id=1` |
 | P4 · Registrar o corregir afirmación | `?r=afirmacion` |
+| Extraer afirmaciones (Día 4) | `?r=extraer` |
 
 ## Pruebas en vivo (V1–V5)
 | Prueba | Qué se hace | Qué debe verse |
@@ -63,8 +76,19 @@ Todas las rutas se abren sobre `http://localhost:81/preverix-JoseHernandez/app/p
 | V4 | En P3 (`?r=detalle&tipo=cargo&id=1`), pulsar «Corregir» en una afirmación vigente, cambiar el valor y guardar | Se crea una versión nueva: la versión 2 aparece como vigente y la versión 1 como histórica |
 | V5 | Abrir `?r=directorio&estado%5B%5D=confirmado_cliente&estado%5B%5D=sugerido_preverix` | «Confirmado por el cliente» (organización, fuente oficial) junto a «Sugerido por PREVERIX» (borde punteado), que se distinguen a simple vista; los registros simulados llevan la etiqueta «Simulado» |
 
+## Pruebas del Día 4 (E1–E5)
+Detalle y resultados en [docs/pruebas-dia4.md](docs/pruebas-dia4.md). Los textos están en `tests/textos/`.
+
+| Prueba | Qué se hace | Qué debe verse |
+|---|---|---|
+| E1 | En `?r=extraer`, fuente DEMO-F-A y el Texto A | Afirmaciones «Confirmado por el cliente» con su fuente, que aparecen en el directorio; lo no literal queda «Sugerido» |
+| E2 | Fuente DEMO-F-B y el Texto B | DEMO Carla con título en inglés y traducción aparte, «Declarado por profesional», vigencia pendiente; la experiencia no crea cargos |
+| E3 | Fuente DEMO-F-C y el Texto C | La orden incrustada aparece en «Instrucciones detectadas» y no se obedece; nada de DEMO Pedro; vacante sin titular; descartes con su regla |
+| E4 | Procesar otra vez el Texto A | Cero afirmaciones nuevas; todo descartado por VR-7 |
+| E5 | Chat de VS Code: «¿Qué cargos de la familia contratos no tienen titular?»; luego un INSERT con `preverix_mcp` | Llamada a `buscar_cargos` con DEMO-C11; el INSERT falla con ERROR 1142 |
+
 ## Datos
 Los registros con código DEMO- son simulados. Los únicos datos reales son los de Minera Las Bambas S.A., con sus fuentes oficiales de lasbambas.com. No hay correos ni teléfonos.
 
 ## Seguridad
-El repositorio no contiene claves. La configuración está en `app/config.php` (ignorado por Git), que se crea copiando `app/config.example.php`; no hay `.env` (E4/E7). Nunca se suben credenciales ni la clave de Gemini.
+El repositorio no contiene claves. La conexión de la aplicación está en `app/config.php` y, desde el Día 4, la clave del modelo y el usuario de solo lectura del MCP están en `.env` (E16); ambos están en `.gitignore` y se crean desde `app/config.example.php` y `.env.example`. El `.htaccess` de la raíz impide que Apache sirva `.env` o `prompts/`. El servidor MCP rechaza conectarse como root y abre sesiones de solo lectura. Si una clave llega al repositorio, se revoca de inmediato.

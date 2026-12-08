@@ -1,7 +1,7 @@
 -- =====================================================================
 -- PREVERIX PMV · database/schema.sql
 -- MySQL 8.4 · utf8mb4 / utf8mb4_unicode_ci · InnoDB
--- Fuente: .kiro/specs/preverix-pmv/design.md (17 tablas, enmiendas E1–E9)
+-- Fuente: .kiro/specs/preverix-pmv/design.md (17 tablas + 2 del Día 4, enmiendas E1–E16)
 --         docs/adr/ADR-002-historial-sin-sobrescritura.md (trigger INV-6)
 --
 -- Los invariantes se cumplen EN LA BASE (Documento 3, sección 3.1);
@@ -31,6 +31,8 @@ USE preverix;
 -- Reimportación limpia, en orden inverso a las dependencias.
 SET FOREIGN_KEY_CHECKS = 0;
 DROP VIEW    IF EXISTS v_afirmacion_vigente;
+DROP TABLE   IF EXISTS descarte;
+DROP TABLE   IF EXISTS extraccion;
 DROP TABLE   IF EXISTS fuente_celda;
 DROP TABLE   IF EXISTS sesion_gemini;
 DROP TABLE   IF EXISTS registro_rechazo;
@@ -97,9 +99,12 @@ CREATE TABLE fuente (
   -- fecha_consulta guardaría 0000-00-00; este CHECK lo rechaza.
   CONSTRAINT chk_fuente_consulta_valida CHECK (fecha_consulta >= '1900-01-01'),
   -- INV-8 (E3): toda fuente simulada lleva código DEMO-
-  CONSTRAINT chk_fuente_demo         CHECK (es_simulada = 0 OR (codigo IS NOT NULL AND codigo LIKE 'DEMO-%')),
-  -- Documento 3, 3.3: un dato inventado nunca se atribuye a una fuente oficial real
-  CONSTRAINT chk_fuente_simulada_no_oficial CHECK (es_simulada = 0 OR tipo <> 'oficial_cliente')
+  CONSTRAINT chk_fuente_demo         CHECK (es_simulada = 0 OR (codigo IS NOT NULL AND codigo LIKE 'DEMO-%'))
+  -- E11 (Día 4): se retira chk_fuente_simulada_no_oficial. El Documento 4 exige
+  -- una fuente de prueba simulada (DEMO-F-A) de tipo oficial del cliente. La
+  -- regla de la sección 3.3 del Documento 3 se mantiene en la aplicación: un
+  -- sujeto simulado solo admite fuentes simuladas, y un dato inventado nunca
+  -- se atribuye a una fuente REAL (es_simulada = 0).
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
@@ -110,8 +115,12 @@ CREATE TABLE cargo (
   titulo_original  VARCHAR(255) NOT NULL,               -- INV-2: tal como en la fuente
   idioma_titulo    CHAR(2) NOT NULL,                    -- INV-2: ISO 639-1 del original
   titulo_traducido VARCHAR(255) NULL,                   -- INV-2: admite nulo
-  familia          ENUM('compras de bienes','materiales y almacenes','usuario técnico') NOT NULL,
-  nivel            ENUM('gerencia','jefatura o superintendencia','profesional') NOT NULL,
+  -- E12 (Día 4): se agrega la familia «contratos» (Documento 4, textos A–C y
+  -- prueba E5) y familia/nivel admiten NULL: un cargo creado por el extractor
+  -- que el clasificador en código no puede ubicar queda «sin clasificar»; nunca
+  -- se inventa su familia ni su nivel.
+  familia          ENUM('compras de bienes','materiales y almacenes','usuario técnico','contratos') NULL,
+  nivel            ENUM('gerencia','jefatura o superintendencia','profesional') NULL,
   organizacion_id  INT NOT NULL,
   codigo           VARCHAR(30) NULL,                    -- E2
   es_simulado      BOOLEAN NOT NULL DEFAULT TRUE,       -- E2
@@ -264,6 +273,11 @@ CREATE TABLE afirmacion (
   celda_id         INT NULL,
   fecha_validacion DATE NULL,
   validada_por     INT NULL,
+  -- E13 (Día 4): idioma del valor y su traducción en campo aparte (INV-2 para
+  -- títulos de personas extraídos, prueba E2) y la extracción que la originó.
+  idioma           CHAR(2) NULL,
+  traduccion_es    VARCHAR(255) NULL,
+  extraccion_id    INT NULL,
   -- INV-6: una versión solo puede ser reemplazada una vez (sin ramas)
   CONSTRAINT uq_afirmacion_reemplaza UNIQUE (reemplaza_a_id),
   CONSTRAINT fk_afirmacion_fuente    FOREIGN KEY (fuente_id)      REFERENCES fuente(id),
@@ -357,6 +371,49 @@ CREATE TABLE fuente_celda (
   CONSTRAINT fk_fuente_celda_fuente FOREIGN KEY (fuente_id) REFERENCES fuente(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- ---------------------------------------------------------------------
+-- extraccion · E14 (Día 4): cada ejecución del extractor. Guarda el texto
+-- pegado tal cual (base de VR-2), la versión del prompt, la respuesta del
+-- modelo, las instrucciones detectadas (VR-6) y el resumen de lo decidido.
+-- ---------------------------------------------------------------------
+CREATE TABLE extraccion (
+  id                       INT AUTO_INCREMENT PRIMARY KEY,
+  fuente_id                INT NOT NULL,
+  texto                    MEDIUMTEXT NOT NULL,
+  prompt_version           VARCHAR(30) NOT NULL,
+  proveedor                ENUM('gemini','groq') NOT NULL,
+  modelo                   VARCHAR(80) NOT NULL,
+  intentos                 TINYINT NOT NULL DEFAULT 1,
+  resultado                ENUM('procesada','rechazada_esquema','error_api') NOT NULL,
+  respuesta_json           MEDIUMTEXT NULL,
+  instrucciones_detectadas TEXT NULL,
+  propuestas               INT NOT NULL DEFAULT 0,
+  aceptadas                INT NOT NULL DEFAULT 0,
+  descartadas              INT NOT NULL DEFAULT 0,
+  fecha_hora               DATETIME NOT NULL,
+  CONSTRAINT fk_extraccion_fuente FOREIGN KEY (fuente_id) REFERENCES fuente(id),
+  CONSTRAINT chk_extraccion_texto CHECK (CHAR_LENGTH(TRIM(texto)) > 0),
+  CONSTRAINT chk_extraccion_intentos CHECK (intentos BETWEEN 1 AND 2)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+ALTER TABLE afirmacion
+  ADD CONSTRAINT fk_afirmacion_extraccion FOREIGN KEY (extraccion_id) REFERENCES extraccion(id);
+
+-- ---------------------------------------------------------------------
+-- descarte · E15 (Día 4), VR-8: toda afirmación propuesta por el modelo y
+-- rechazada por el verificador, con la regla que la rechazó y su motivo.
+-- ---------------------------------------------------------------------
+CREATE TABLE descarte (
+  id               INT AUTO_INCREMENT PRIMARY KEY,
+  extraccion_id    INT NOT NULL,
+  regla            ENUM('VR-1','VR-2','VR-5','VR-6','VR-7','INV-8') NOT NULL,
+  motivo           VARCHAR(500) NOT NULL,
+  afirmacion_json  MEDIUMTEXT NOT NULL,
+  fecha_hora       DATETIME NOT NULL,
+  CONSTRAINT fk_descarte_extraccion FOREIGN KEY (extraccion_id) REFERENCES extraccion(id),
+  CONSTRAINT chk_descarte_motivo CHECK (CHAR_LENGTH(TRIM(motivo)) > 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- =====================================================================
 -- Triggers
 -- =====================================================================
@@ -380,7 +437,10 @@ BEGIN
   OR NOT (NEW.fuente_id      <=> OLD.fuente_id)
   OR NOT (NEW.version        <=> OLD.version)
   OR NOT (NEW.reemplaza_a_id <=> OLD.reemplaza_a_id)
-  OR NOT (NEW.celda_id       <=> OLD.celda_id) THEN
+  OR NOT (NEW.celda_id       <=> OLD.celda_id)
+  OR NOT (NEW.idioma         <=> OLD.idioma)
+  OR NOT (NEW.traduccion_es  <=> OLD.traduccion_es)
+  OR NOT (NEW.extraccion_id  <=> OLD.extraccion_id) THEN
     SIGNAL SQLSTATE '45000'
       SET MESSAGE_TEXT = 'INV-6: una afirmacion no se sobrescribe; registre una version nueva';
   END IF;
@@ -444,6 +504,6 @@ DELIMITER ;
 CREATE VIEW v_afirmacion_vigente AS
 SELECT id, fuente_id, sujeto_tipo, sujeto_id, atributo, valor, cita_textual,
        estado_evidencia, vigencia, version, es_historico, reemplaza_a_id,
-       celda_id, fecha_validacion, validada_por
+       celda_id, fecha_validacion, validada_por, idioma, traduccion_es, extraccion_id
 FROM afirmacion
 WHERE es_historico = FALSE;

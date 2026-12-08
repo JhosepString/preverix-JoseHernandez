@@ -98,7 +98,7 @@ foreach ($fuentes as $f) {
                 <?php foreach ($cargos as $c): ?>
                   <?php $v = 'cargo:' . $c['id']; ?>
                   <option value="<?= e($v) ?>"<?= $sel($valores['sujeto'], $v) ?>>
-                    <?= e($c['codigo'] ?? 'cargo #' . $c['id']) ?> · <?= e($c['titulo_original']) ?> (<?= e($c['familia']) ?> · <?= e($c['nivel']) ?>)<?= esCodigoDemo($c['codigo']) ? ' · Simulado' : '' ?>
+                    <?= e($c['codigo'] ?? 'cargo #' . $c['id']) ?> · <?= e($c['titulo_original']) ?> (<?= e($c['familia'] ?? 'sin clasificar') ?> · <?= e($c['nivel'] ?? '—') ?>)<?= esCodigoDemo($c['codigo']) ? ' · Simulado' : '' ?>
                   </option>
                 <?php endforeach; ?>
               </optgroup>

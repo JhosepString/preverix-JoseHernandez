@@ -30,6 +30,7 @@ $rutas = [
     'directorio' => ['P2 · Directorio', 'DirectorioController', 'mostrar'],
     'detalle'    => ['P3 · Detalle con evidencia', 'EvidenciaController', 'detalle'],
     'afirmacion' => ['P4 · Registrar o corregir afirmación', 'EvidenciaController', 'formulario'],
+    'extraer'    => ['Extraer afirmaciones', 'ExtractorController', 'mostrar'],
 ];
 
 $ruta = $_GET['r'] ?? 'inicio';

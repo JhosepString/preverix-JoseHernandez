@@ -13,7 +13,7 @@ declare(strict_types=1);
  */
 final class DirectorioModel
 {
-    public const FAMILIAS = ['compras de bienes', 'materiales y almacenes', 'usuario técnico'];
+    public const FAMILIAS = ['compras de bienes', 'materiales y almacenes', 'usuario técnico', 'contratos'];
     public const NIVELES  = ['gerencia', 'jefatura o superintendencia', 'profesional'];
 
     /** Lee los filtros de la URL y descarta todo valor que no esté en su lista blanca. */

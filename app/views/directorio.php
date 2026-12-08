@@ -140,7 +140,7 @@ $listaAfirmaciones = static function (array $afirmaciones) use ($sinRegistros): 
                       : 'Sin traducción' ?></span>
                   <span class="codigo"><?= e($cargo['codigo']) ?> <?= etiquetaSiSimulado($cargo['codigo']) ?></span>
                 </td>
-                <td><?= e($cargo['familia']) ?><br><span class="traduccion"><?= e($cargo['nivel']) ?></span></td>
+                <td><?= e($cargo['familia'] ?? 'Sin clasificar') ?><br><span class="traduccion"><?= e($cargo['nivel'] ?? '—') ?></span></td>
                 <td>
                   <?php if ($cargo['titulares'] === []): ?>
                     <span class="etiqueta sin-vinculo">Sin titular</span>

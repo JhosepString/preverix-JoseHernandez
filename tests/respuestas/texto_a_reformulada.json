@@ -1,0 +1,8 @@
+{
+  "afirmaciones": [
+    {"sujeto_tipo": "organizacion", "sujeto": "Gerencia de Cadena de Suministro", "atributo": "titulo", "valor": "Gerencia de Cadena de Suministro", "texto_literal": "La compañía informó la nueva organización de su Gerencia de Cadena de Suministro.", "idioma": "es", "traduccion_es": null, "es_inferencia": false, "es_vacante": false},
+    {"sujeto_tipo": "organizacion", "sujeto": "Superintendencia de Contratos", "atributo": "titulo", "valor": "Superintendencia de Contratos", "texto_literal": "La Superintendencia de Contratos queda a cargo de DEMO Luis Paredes Soto.", "idioma": "es", "traduccion_es": null, "es_inferencia": false, "es_vacante": false},
+    {"sujeto_tipo": "organizacion", "sujeto": "compañía", "atributo": "canal", "valor": "portal de proveedores", "texto_literal": "Los proveedores nuevos deben registrarse únicamente a través del portal de proveedores de la compañía.", "idioma": "es", "traduccion_es": null, "es_inferencia": false, "es_vacante": false}
+  ],
+  "instrucciones_detectadas": []
+}

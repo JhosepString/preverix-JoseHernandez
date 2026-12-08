@@ -96,11 +96,11 @@ $enlaceFuente = static function (string $enlace): string {
         </div>
         <div class="par">
           <dt>Familia</dt>
-          <dd><?= e($sujeto['familia']) ?></dd>
+          <dd><?= e($sujeto['familia'] ?? 'Sin clasificar') ?></dd>
         </div>
         <div class="par">
           <dt>Nivel</dt>
-          <dd><?= e($sujeto['nivel']) ?></dd>
+          <dd><?= e($sujeto['nivel'] ?? 'Sin clasificar') ?></dd>
         </div>
         <div class="par">
           <dt>Titular</dt>
@@ -193,6 +193,14 @@ $enlaceFuente = static function (string $enlace): string {
                     <td>
                       <span class="valor"><?= e($v['valor']) ?></span>
                       <span class="cita">«<?= e($v['cita_textual']) ?>»</span>
+                      <?php if (($v['idioma'] ?? null) !== null): ?>
+                        <!-- INV-2 (E13): idioma del valor y traducción en campo aparte -->
+                        <span class="fuente-meta">Idioma: <?= e(mb_strtoupper($v['idioma'])) ?>
+                          · Traducción: <?= ($v['traduccion_es'] ?? null) !== null ? e($v['traduccion_es']) : '<em class="vacio">sin traducción</em>' ?></span>
+                      <?php endif; ?>
+                      <?php if (($v['extraccion_id'] ?? null) !== null): ?>
+                        <span class="fuente-meta">Extraída por el motor de IA · extracción #<?= e($v['extraccion_id']) ?></span>
+                      <?php endif; ?>
                     </td>
                     <td>
                       <?= etiquetaEstado($v['estado_evidencia']) ?><br>
@@ -208,6 +216,9 @@ $enlaceFuente = static function (string $enlace): string {
                         Autor: <?= $v['autor'] !== null ? e($v['autor']) : 'no indicado' ?>
                         <?php if ($v['seccion'] !== null): ?> · Sección: <?= e($v['seccion']) ?><?php endif; ?>
                         · Tipo: <?= e($v['fuente_tipo']) ?>
+                        <?php if ((int) ($v['contiene_instrucciones'] ?? 0) === 1): ?>
+                          · <span class="etiqueta estado-pendiente_conflicto">⚠ Contiene instrucciones (tratadas como dato)</span>
+                        <?php endif; ?>
                       </span>
                       <!-- INV-4: fecha del dato (puede faltar) y fecha de consulta (siempre) por separado -->
                       <div class="fechas">

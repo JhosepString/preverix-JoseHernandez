@@ -16,7 +16,8 @@ venv/
 # Sistema operativo y editores
 .DS_Store
 Thumbs.db
-.vscode/
+.vscode/*
+!.vscode/mcp.json
 .idea/
 
 # Registros y temporales

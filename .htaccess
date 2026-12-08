@@ -1,0 +1,7 @@
+# PREVERIX · Apache no sirve nada de la raíz del repositorio (.env con la clave
+# de la API, prompts/, mcp/, database/, tests/, docs/). Solo app/public/ es
+# público: su propio .htaccess vuelve a permitir el acceso (Día 4).
+Require all denied
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>

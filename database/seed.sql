@@ -48,10 +48,19 @@ INSERT INTO fuente (id, enlace, autor, seccion, tipo, fecha_consulta, fecha_dato
   (5, 'https://demo.preverix.local/DEMO-F02',
       'Autor DEMO-F02 (simulado)', 'Nota de prensa simulada', 'tercero', '2026-12-06', '2022-03-01', 0, 'DEMO-F02', 1),
   (6, 'https://demo.preverix.local/DEMO-F03',
-      'Autor DEMO-F03 (simulado)', 'Directorio sectorial simulado', 'tercero', '2026-12-06', NULL, 0, 'DEMO-F03', 1);
+      'Autor DEMO-F03 (simulado)', 'Directorio sectorial simulado', 'tercero', '2026-12-06', NULL, 0, 'DEMO-F03', 1),
+  -- Día 4 (Documento 4, sección 6): las tres fuentes de prueba del extractor,
+  -- simuladas, con el código, el tipo y la fecha del dato que indica el
+  -- documento. DEMO-F-A es simulada y oficial del cliente (enmienda E11).
+  (7, 'https://demo.preverix.local/DEMO-F-A',
+      'Autor DEMO-F-A (simulado)', 'Texto A · comunicado de organización (simulado)', 'oficial_cliente', '2026-12-07', '2026-08-12', 0, 'DEMO-F-A', 1),
+  (8, 'https://demo.preverix.local/DEMO-F-B',
+      'Autor DEMO-F-B (simulado)', 'Texto B · perfil profesional (simulado)', 'profesional', '2026-12-07', NULL, 0, 'DEMO-F-B', 1),
+  (9, 'https://demo.preverix.local/DEMO-F-C',
+      'Autor DEMO-F-C (simulado)', 'Texto C · aviso en portal de empleo (simulado)', 'tercero', '2026-12-07', '2026-11-03', 0, 'DEMO-F-C', 1);
 
 -- ---------------------------------------------------------------------
--- 3. cargo: 10 SIMULADOS (DEMO-C01 a DEMO-C10)
+-- 3. cargo: 11 SIMULADOS (DEMO-C01 a DEMO-C11; DEMO-C11 se agrega el Día 4)
 --    3 familias × 3 niveles cubiertos; C01 y C08 con título original en
 --    inglés y su traducción. Sin titular: C02, C04, C07 y C10.
 -- ---------------------------------------------------------------------
@@ -65,7 +74,9 @@ INSERT INTO cargo (id, titulo_original, idioma_titulo, titulo_traducido, familia
   (7,  'Gerente de Mantenimiento',         'es', NULL,                                'usuario técnico',        'gerencia',                    1, 'DEMO-C07', 1),
   (8,  'Maintenance Superintendent',       'en', 'Superintendente de Mantenimiento',  'usuario técnico',        'jefatura o superintendencia', 1, 'DEMO-C08', 1),
   (9,  'Ingeniero de Confiabilidad',       'es', NULL,                                'usuario técnico',        'profesional',                 1, 'DEMO-C09', 1),
-  (10, 'Analista de Contratos de Bienes',  'es', NULL,                                'compras de bienes',      'profesional',                 1, 'DEMO-C10', 1);
+  (10, 'Analista de Contratos de Bienes',  'es', NULL,                                'compras de bienes',      'profesional',                 1, 'DEMO-C10', 1),
+  -- Día 4 (enmienda E12): familia «contratos», sin titular (prueba E5).
+  (11, 'Jefe de Contratos de Servicios',   'es', NULL,                                'contratos',              'jefatura o superintendencia', 1, 'DEMO-C11', 1);
 
 -- ---------------------------------------------------------------------
 -- 4. persona: 8 SIMULADAS (DEMO-001 a DEMO-008), nombres ficticios.
@@ -247,8 +258,8 @@ COMMIT;
 -- =====================================================================
 -- organizacion           1   (real)
 -- sede                   0
--- fuente                 6   (3 oficiales reales + 3 DEMO-)
--- cargo                 10   (DEMO-C01 a DEMO-C10; 2 en inglés; 4 sin titular: C02, C04, C07, C10)
+-- fuente                 9   (3 oficiales reales + 3 DEMO- + DEMO-F-A/B/C del Día 4)
+-- cargo                 11   (DEMO-C01 a DEMO-C11; 2 en inglés; 5 sin titular: C02, C04, C07, C10, C11)
 -- persona                8   (DEMO-001 a DEMO-008; 2 sin cargo: DEMO-007, DEMO-008)
 -- vinculo                8   (6 con cargo, 2 con cargo_id NULL)
 -- canal                  0
@@ -266,4 +277,6 @@ COMMIT;
 -- registro_rechazo       0
 -- sesion_gemini          0
 -- fuente_celda           0
+-- extraccion             0   (Día 4)
+-- descarte               0   (Día 4)
 -- =====================================================================

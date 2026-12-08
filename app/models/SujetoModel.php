@@ -49,8 +49,13 @@ final class SujetoModel
     }
 
     /** Celda de la matriz que corresponde a la familia y el nivel de un cargo. */
-    public function celdaDe(string $familia, string $nivel): ?int
+    public function celdaDe(?string $familia, ?string $nivel): ?int
     {
+        // E12: un cargo sin clasificar (o de la familia «contratos», que no está
+        // en la matriz 3 × 3 del D0) no pertenece a ninguna celda.
+        if ($familia === null || $nivel === null) {
+            return null;
+        }
         $fila = Database::consultarUno(
             'SELECT id FROM celda_matriz WHERE familia = :familia AND nivel = :nivel ORDER BY id LIMIT 1',
             [':familia' => $familia, ':nivel' => $nivel]

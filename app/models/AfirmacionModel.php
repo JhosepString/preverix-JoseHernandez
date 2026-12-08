@@ -187,6 +187,7 @@ final class AfirmacionModel
         return Database::consultar(
             'SELECT a.id, a.atributo, a.valor, a.cita_textual, a.estado_evidencia, a.vigencia,
                     a.version, a.es_historico, a.reemplaza_a_id, a.fecha_validacion, a.validada_por,
+                    a.idioma, a.traduccion_es, a.extraccion_id, f.contiene_instrucciones,
                     f.id AS fuente_id, f.enlace, f.autor, f.seccion, f.tipo AS fuente_tipo,
                     f.fecha_consulta, f.fecha_dato, f.codigo AS fuente_codigo, f.es_simulada AS fuente_simulada
                FROM afirmacion a

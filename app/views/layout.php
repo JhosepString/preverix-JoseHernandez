@@ -7,6 +7,7 @@ $menu = [
     'directorio' => ['P2', 'Directorio'],
     'detalle'    => ['P3', 'Detalle con evidencia'],
     'afirmacion' => ['P4', 'Registrar / corregir'],
+    'extraer'    => ['IA', 'Extraer afirmaciones'],
 ];
 ?><!doctype html>
 <html lang="es">
@@ -36,7 +37,7 @@ $menu = [
     <?= $contenido ?>
   </main>
   <footer class="pie">
-    PREVERIX · PMV · caso único Minera Las Bambas · Día 3, sin IA dentro del producto. Los registros con código DEMO- son simulados.
+    PREVERIX · PMV · caso único Minera Las Bambas · Día 4: la IA propone y el código decide. Los registros con código DEMO- son simulados.
   </footer>
 </body>
 </html>
