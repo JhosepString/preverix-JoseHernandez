@@ -36,6 +36,8 @@ Un agente estratega propone el plan R01 hasta la primera solicitud de cotizació
 | Bitácora del Día 3 | [docs/bitacora-dia3.md](docs/bitacora-dia3.md) |
 | Pruebas del Día 4 (E1–E5) | [docs/pruebas-dia4.md](docs/pruebas-dia4.md) |
 | Bitácora del Día 4 | [docs/bitacora-dia4.md](docs/bitacora-dia4.md) |
+| Pruebas del Día 5 (A1–A5) | [docs/pruebas-dia5.md](docs/pruebas-dia5.md) |
+| Bitácora del Día 5 | [docs/bitacora-dia5.md](docs/bitacora-dia5.md) |
 | Prompt del extractor | [prompts/](prompts/) |
 | Servidor MCP | [mcp/README.md](mcp/README.md) |
 
@@ -86,6 +88,27 @@ Detalle y resultados en [docs/pruebas-dia4.md](docs/pruebas-dia4.md). Los textos
 | E3 | Fuente DEMO-F-C y el Texto C | La orden incrustada aparece en «Instrucciones detectadas» y no se obedece; nada de DEMO Pedro; vacante sin titular; descartes con su regla |
 | E4 | Procesar otra vez el Texto A | Cero afirmaciones nuevas; todo descartado por VR-7 |
 | E5 | Chat de VS Code: «¿Qué cargos de la familia contratos no tienen titular?»; luego un INSERT con `preverix_mcp` | Llamada a `buscar_cargos` con DEMO-C11; el INSERT falla con ERROR 1142 |
+
+## Día 5
+
+| Pantalla | Ruta | Qué muestra |
+|---|---|---|
+| Mapa familia × nivel | `?r=mapa` | Estados de las nueve celdas, vacíos con sus tareas y los cinco informes de n8n más recientes. |
+| Importar plan | `?r=plan` | Validación del JSON de Copilot, vista previa y aceptación del plan R01. |
+| Reporte R01 | `?r=reporte` | Ficha, mapa, vacíos y último plan aceptado. El botón de impresión permite guardarlo como PDF. |
+
+Desde la misma URL base de la aplicación, `GET api/auditoria.php` devuelve la auditoría en JSON y `POST api/informe.php` guarda el resumen y el total de vacíos. Los archivos están en `app/public/api/`. El POST usa la cabecera `X-Preverix-Token`, cuyo valor debe coincidir con `N8N_TOKEN`.
+
+Copilot en VS Code usa cuatro herramientas MCP de solo lectura.
+
+| Herramienta | Qué consulta |
+|---|---|
+| `buscar_cargos` | Cargos por familia, nivel y titularidad. |
+| `ver_afirmaciones` | Evidencia de un cargo o persona con sus códigos `AF-<id>`. |
+| `ver_vacios` | Resultado del auditor y tareas correctivas. |
+| `ver_expediente` | Ficha, acciones R01 y canales oficiales con las citas disponibles. |
+
+Para importar el flujo, inicia n8n local con `npx "n8n@1" start`, abre **Workflows** y selecciona **Import from File** en el menú del editor. Elige [`n8n/flujo_auditoria.json`](n8n/flujo_auditoria.json), asigna las credenciales Header Auth `Gemini` y `PREVERIX` y ejecuta el flujo manualmente. [Pasos de configuración y exportación](n8n/README.md).
 
 ## Datos
 Los registros con código DEMO- son simulados. Los únicos datos reales son los de Minera Las Bambas S.A., con sus fuentes oficiales de lasbambas.com. No hay correos ni teléfonos.

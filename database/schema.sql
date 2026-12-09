@@ -36,6 +36,7 @@ DROP TABLE   IF EXISTS extraccion;
 DROP TABLE   IF EXISTS fuente_celda;
 DROP TABLE   IF EXISTS sesion_gemini;
 DROP TABLE   IF EXISTS registro_rechazo;
+DROP TABLE   IF EXISTS informe_auditoria;
 DROP TABLE   IF EXISTS rfq;
 DROP TABLE   IF EXISTS accion;
 DROP TABLE   IF EXISTS plan_r01;
@@ -351,6 +352,18 @@ CREATE TABLE rfq (
   CONSTRAINT fk_rfq_expediente FOREIGN KEY (expediente_id) REFERENCES expediente(id),
   CONSTRAINT chk_rfq_demo CHECK ((es_demo = 1 AND identificador LIKE 'DEMO-%')
                               OR (es_demo = 0 AND identificador NOT LIKE 'DEMO-%'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------
+-- informe_auditoria · resúmenes del flujo n8n (Día 5)
+-- ---------------------------------------------------------------------
+CREATE TABLE informe_auditoria (
+  id           INT AUTO_INCREMENT PRIMARY KEY,
+  fecha_hora   DATETIME NOT NULL,
+  total_vacios INT NOT NULL,
+  resumen      VARCHAR(1000) NOT NULL,
+  origen       VARCHAR(30) NOT NULL DEFAULT 'n8n',
+  CONSTRAINT chk_informe_total_vacios CHECK (total_vacios >= 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------

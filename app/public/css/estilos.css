@@ -473,6 +473,7 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--p
 .mapa-solo_sugerida { background: #ffedd5; color: #9a3412; }
 .mapa-evidencia_parcial { background: #fef3c7; color: #713f12; }
 .mapa-con_evidencia_cliente { background: #dcfce7; color: #166534; }
+.resumen-informe { white-space: pre-wrap; overflow-wrap: anywhere; }
 
 /* Importación y reporte R01 */
 .plan-importacion > .tabla-marco, .plan-importacion > .formulario,

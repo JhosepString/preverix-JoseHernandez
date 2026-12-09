@@ -1,0 +1,168 @@
+{
+  "name": "PREVERIX · Auditoría de vacíos",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "66ba62fc-070e-46f3-a68d-7e4d8d83b893",
+      "name": "Disparador manual",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "http://localhost:81/preverix-JoseHernandez/app/public/api/auditoria.php",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "bc338b79-74e8-4a0a-9f8e-2450f162b6a1",
+      "name": "Auditoría",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [240, 0]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0239d0b7-5efb-450b-a4c9-8a7fed1b9225",
+              "leftValue": "={{ $json.total_vacios }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "27cc9cf1-5f6d-4af1-9ed3-6ff026f5b4fb",
+      "name": "¿Hay vacíos?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [480, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ contents: [{ parts: [{ text: 'Resume en exactamente cinco líneas, en español, los vacíos de esta auditoría. Usa solo los datos del JSON; no inventes cargos, nombres ni cifras. JSON: ' + JSON.stringify($('Auditoría').item.json.vacios) }] }], generationConfig: { temperature: 0 } }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "fdcfdb8a-20e6-4c2d-a74b-d81463a69b96",
+      "name": "Resumen con Gemini",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [720, 0],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Gemini"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:81/preverix-JoseHernandez/app/public/api/informe.php",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ resumen: Array.from($json.candidates[0].content.parts[0].text.trim()).slice(0, 1000).join(''), total_vacios: $('Auditoría').item.json.total_vacios }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "5172d391-3c26-4b77-a99e-c0bf7ced4c33",
+      "name": "Guardar informe",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [960, 0],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "PREVERIX"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:81/preverix-JoseHernandez/app/public/api/informe.php",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"resumen\": \"Sin vacíos detectados en las fuentes registradas; esto no prueba que no existan otros cargos.\",\n  \"total_vacios\": 0\n}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "f53b480e-68df-4432-b5f4-4b87161e5c30",
+      "name": "Sin vacíos",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [720, 220],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "PREVERIX"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Disparador manual": {
+      "main": [[{"node": "Auditoría", "type": "main", "index": 0}]]
+    },
+    "Auditoría": {
+      "main": [[{"node": "¿Hay vacíos?", "type": "main", "index": 0}]]
+    },
+    "¿Hay vacíos?": {
+      "main": [
+        [{"node": "Resumen con Gemini", "type": "main", "index": 0}],
+        [{"node": "Sin vacíos", "type": "main", "index": 0}]
+      ]
+    },
+    "Resumen con Gemini": {
+      "main": [[{"node": "Guardar informe", "type": "main", "index": 0}]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
