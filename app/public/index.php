@@ -31,6 +31,8 @@ $rutas = [
     'detalle'    => ['P3 · Detalle con evidencia', 'EvidenciaController', 'detalle'],
     'afirmacion' => ['P4 · Registrar o corregir afirmación', 'EvidenciaController', 'formulario'],
     'mapa'       => ['Mapa familia × nivel', 'MapaController', 'mostrar'],
+    'plan'       => ['Importar plan', 'PlanController', 'mostrar'],
+    'reporte'    => ['Reporte R01', 'ReporteController', 'mostrar'],
     'extraer'    => ['Extraer afirmaciones', 'ExtractorController', 'mostrar'],
 ];
 

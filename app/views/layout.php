@@ -8,6 +8,8 @@ $menu = [
     'detalle'    => ['P3', 'Detalle con evidencia'],
     'afirmacion' => ['P4', 'Registrar / corregir'],
     'mapa'       => ['Mapa', 'Mapa familia × nivel'],
+    'plan'       => ['R01', 'Importar plan'],
+    'reporte'    => ['R01', 'Reporte R01'],
     'extraer'    => ['IA', 'Extraer afirmaciones'],
 ];
 ?><!doctype html>

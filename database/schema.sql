@@ -38,6 +38,7 @@ DROP TABLE   IF EXISTS sesion_gemini;
 DROP TABLE   IF EXISTS registro_rechazo;
 DROP TABLE   IF EXISTS rfq;
 DROP TABLE   IF EXISTS accion;
+DROP TABLE   IF EXISTS plan_r01;
 DROP TABLE   IF EXISTS afirmacion;
 DROP TABLE   IF EXISTS celda_matriz;
 DROP TABLE   IF EXISTS matriz_investigacion;
@@ -298,6 +299,18 @@ CREATE TABLE afirmacion (
 CREATE INDEX ix_afirmacion_sujeto ON afirmacion (sujeto_tipo, sujeto_id, atributo);
 
 -- ---------------------------------------------------------------------
+-- plan_r01 · instantánea del plan aceptado por una persona (Día 5)
+-- ---------------------------------------------------------------------
+CREATE TABLE plan_r01 (
+  id            INT AUTO_INCREMENT PRIMARY KEY,
+  expediente_id INT NOT NULL,
+  json          JSON NOT NULL,
+  fecha_hora    DATETIME NOT NULL,
+  aceptado_por  VARCHAR(100) NOT NULL,
+  CONSTRAINT fk_plan_expediente FOREIGN KEY (expediente_id) REFERENCES expediente(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------
 -- accion · cinco estados de acción exactos (R-21.5)
 -- ---------------------------------------------------------------------
 CREATE TABLE accion (
@@ -310,11 +323,15 @@ CREATE TABLE accion (
   fecha_prevista       DATE NULL,
   pertinencia          ENUM('Alta','Media','Baja') NULL,
   confianza            ENUM('Alta','Media','Baja') NULL,
+  confianza_evidencia  VARCHAR(40) NULL,
+  citas                VARCHAR(255) NULL,
+  plan_id              INT NULL,
   fuente_id            INT NULL,
   estado_accion        ENUM('pendiente','en_gestion','completado','bloqueado','no_requerido') NOT NULL,
   fecha_registro       DATE NOT NULL,
   es_sugerido_preverix BOOLEAN NOT NULL DEFAULT FALSE,
   CONSTRAINT fk_accion_expediente FOREIGN KEY (expediente_id) REFERENCES expediente(id),
+  CONSTRAINT fk_accion_plan       FOREIGN KEY (plan_id) REFERENCES plan_r01(id),
   CONSTRAINT fk_accion_cargo      FOREIGN KEY (cargo_id)      REFERENCES cargo(id),
   CONSTRAINT fk_accion_canal      FOREIGN KEY (canal_id)      REFERENCES canal(id),
   CONSTRAINT fk_accion_fuente     FOREIGN KEY (fuente_id)     REFERENCES fuente(id),

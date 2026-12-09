@@ -1,0 +1,1 @@
+Cuando actúes como agente estratega de PREVERIX, sigue al pie de la letra prompts/estratega_v3.md y usa las herramientas del servidor MCP preverix.

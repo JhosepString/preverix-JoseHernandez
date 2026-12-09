@@ -24,3 +24,19 @@ El mapa abre P2 filtrado por familia y nivel. La integración con n8n usa `GET a
 | Ver expediente | `mcp/servidor.py`, `ver_expediente()` | Ficha, acciones R01 con su estado y canales oficiales con citas disponibles. |
 
 Las cuatro herramientas usan `_conectar()` con `preverix_mcp` y `SET SESSION TRANSACTION READ ONLY`.
+
+## Dónde está cada regla de validación del plan R01
+
+| Regla | Archivo | Función |
+|---|---|---|
+| JSON válido, objeto con las tres claves exactas y advertencia textual | `app/services/PlanValidator.php` | `validar()`, `clavesExactas()` |
+| Lista de vacíos de tipo texto y lista de 5 a 8 pasos | `app/services/PlanValidator.php` | `validar()` |
+| Ocho campos por paso, numeración consecutiva, texto de la acción, pertinencia y booleanos | `app/services/PlanValidator.php` | `validarPaso()` |
+| Cargo por código o canal oficial por nombre, con comparación de canales insensible a mayúsculas y tildes | `app/services/PlanValidator.php` y `app/models/PlanModel.php` | `validarPaso()`, `cargo()`, `canal()` |
+| Lista de citas no vacía y existencia de cada código de cargo o afirmación | `app/services/PlanValidator.php` y `app/models/PlanModel.php` | `validarCitas()`, `cargo()`, `afirmacion()` |
+| Confianza igual al estado de evidencia de la primera afirmación AF citada | `app/services/PlanValidator.php` | `validarCitas()` |
+| Evidencia sugerida o en conflicto exige un paso de verificación | `app/services/PlanValidator.php` | `validarPaso()` |
+| Las citas que apuntan a registros o fuentes simulados exigen la marca de simulación | `app/services/PlanValidator.php` y `app/models/PlanModel.php` | `validarCitas()`, `afirmacion()` |
+| Los seis hitos aparecen en las acciones, ignorando tildes y mayúsculas | `app/services/PlanValidator.php` | `validarHitos()` |
+| Todos los errores detectados se devuelven juntos y el plan se rechaza si hay alguno | `app/services/PlanValidator.php` | `validar()` |
+| Aceptación explícita con CSRF, propuesta de sesión y revalidación antes de guardar | `app/controllers/PlanController.php` | `mostrar()`, `aceptar()` |
