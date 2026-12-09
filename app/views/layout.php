@@ -7,6 +7,7 @@ $menu = [
     'directorio' => ['P2', 'Directorio'],
     'detalle'    => ['P3', 'Detalle con evidencia'],
     'afirmacion' => ['P4', 'Registrar / corregir'],
+    'mapa'       => ['Mapa', 'Mapa familia × nivel'],
     'extraer'    => ['IA', 'Extraer afirmaciones'],
 ];
 ?><!doctype html>

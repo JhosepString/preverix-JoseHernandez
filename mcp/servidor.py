@@ -1,9 +1,11 @@
 """
 PREVERIX · servidor MCP de SOLO LECTURA (Documento 4, sección 5; R-22).
 
-Expone la base `preverix` a los agentes (Día 5) con dos herramientas:
+Expone la base `preverix` a los agentes (Día 5) con cuatro herramientas:
   - buscar_cargos(familia, nivel, solo_sin_titular)
   - ver_afirmaciones(codigo)
+  - ver_vacios()
+  - ver_expediente()
 
 Seguridad:
   - Se conecta con un usuario propio que solo tiene permiso SELECT
@@ -22,6 +24,9 @@ Uso: python mcp/servidor.py   (transporte stdio; lo arranca el cliente MCP de VS
 from __future__ import annotations
 
 import os
+from collections.abc import Iterator
+from contextlib import contextmanager
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -68,8 +73,8 @@ def _leer_env() -> dict[str, str]:
 def _conectar() -> pymysql.connections.Connection:
     env = {**_leer_env(), **{k: v for k, v in os.environ.items() if k.startswith("DB_")}}
     usuario = env.get("DB_USER_LECTURA", "")
-    if not usuario or usuario == "root":
-        raise RuntimeError("Configure DB_USER_LECTURA (usuario de solo lectura, nunca root) en el .env.")
+    if usuario != "preverix_mcp":
+        raise RuntimeError("Configure DB_USER_LECTURA=preverix_mcp en el .env.")
     conexion = pymysql.connect(
         host=env.get("DB_HOST", "127.0.0.1"),
         port=int(env.get("DB_PORT", "3307")),
@@ -83,28 +88,42 @@ def _conectar() -> pymysql.connections.Connection:
         write_timeout=10,
         autocommit=True,
     )
-    with conexion.cursor() as cursor:
-        cursor.execute("SET SESSION TRANSACTION READ ONLY")
+    try:
+        with conexion.cursor() as cursor:
+            cursor.execute("SET SESSION TRANSACTION READ ONLY")
+    except pymysql.MySQLError:
+        conexion.close()
+        raise
     return conexion
 
 
-def _consultar(sql: str, parametros: tuple[Any, ...] = ()) -> list[dict[str, Any]]:
+@contextmanager
+def _sesion_lectura() -> Iterator[pymysql.connections.Connection]:
     try:
         conexion = _conectar()
-    except RuntimeError:
-        raise
     except pymysql.MySQLError as error:
         raise RuntimeError("La base de evidencias no está disponible en este momento.") from error
     try:
-        with conexion.cursor() as cursor:
-            cursor.execute(sql, parametros)
-            filas = list(cursor.fetchall())
+        yield conexion
     except pymysql.MySQLError as error:
         raise RuntimeError("No se pudo leer la base de evidencias.") from error
     finally:
         conexion.close()
-    # Fechas y decimales como texto para que viajen en JSON.
+
+
+def _leer_filas(
+    conexion: pymysql.connections.Connection, sql: str, parametros: tuple[Any, ...] = ()
+) -> list[dict[str, Any]]:
+    with conexion.cursor() as cursor:
+        cursor.execute(sql, parametros or None)
+        filas = cursor.fetchall()
+    # Fechas como texto para que viajen en JSON.
     return [{k: (v.isoformat() if hasattr(v, "isoformat") else v) for k, v in fila.items()} for fila in filas]
+
+
+def _consultar(sql: str, parametros: tuple[Any, ...] = ()) -> list[dict[str, Any]]:
+    with _sesion_lectura() as conexion:
+        return _leer_filas(conexion, sql, parametros)
 
 
 @servidor.tool()
@@ -171,8 +190,8 @@ def ver_afirmaciones(codigo: str) -> dict[str, Any]:
     Args:
         codigo: código del cargo (por ejemplo DEMO-C01) o identificador de la persona (por ejemplo DEMO-001).
 
-    Cada afirmación trae atributo, valor, cita textual, estado de evidencia, vigencia,
-    versión y su fuente (código, enlace, tipo) con la fecha del dato y la fecha de consulta.
+    Cada afirmación trae un código AF-<id> para citarla, atributo, valor, cita textual,
+    estado de evidencia, vigencia, versión, fuente y las fechas del dato y de consulta.
     """
     codigo = (codigo or "").strip()
     if not codigo or len(codigo) > 30:
@@ -186,12 +205,14 @@ def ver_afirmaciones(codigo: str) -> dict[str, Any]:
     if not sujeto:
         return {"error": f"No existe un cargo ni una persona con el código {codigo}."}
     s = sujeto[0]
+    sujeto_simulado = s["codigo"].startswith("DEMO-")
     afirmaciones = _consultar(
         """
-        SELECT a.atributo, a.valor, a.cita_textual, a.estado_evidencia, a.vigencia, a.version,
+        SELECT CONCAT('AF-', a.id) AS codigo, a.atributo, a.valor, a.cita_textual,
+               a.estado_evidencia, a.vigencia, a.version,
                a.idioma, a.traduccion_es,
                f.codigo AS fuente_codigo, f.enlace AS fuente_enlace, f.tipo AS fuente_tipo,
-               f.fecha_dato, f.fecha_consulta
+               f.fecha_dato, f.fecha_consulta, f.es_simulada AS fuente_simulada
           FROM v_afirmacion_vigente a
           JOIN fuente f ON f.id = a.fuente_id
          WHERE a.sujeto_tipo = %s AND a.sujeto_id = %s
@@ -199,11 +220,204 @@ def ver_afirmaciones(codigo: str) -> dict[str, Any]:
         """,
         (s["tipo"], s["id"]),
     )
+    for afirmacion in afirmaciones:
+        fuente_simulada = afirmacion.pop("fuente_simulada")
+        afirmacion["simulado"] = (
+            sujeto_simulado or bool(fuente_simulada)
+            or (afirmacion["fuente_codigo"] or "").startswith("DEMO-")
+        )
     return {
-        "sujeto": {"tipo": s["tipo"], "codigo": s["codigo"], "nombre": s["nombre"]},
+        "sujeto": {"tipo": s["tipo"], "codigo": s["codigo"], "nombre": s["nombre"], "simulado": sujeto_simulado},
         "total": len(afirmaciones),
         "afirmaciones": afirmaciones,
     }
+
+
+# Mantener la consulta, la precedencia y los textos iguales a AuditorService::auditar() en PHP.
+_CORRECCIONES = {
+    "sin_evidencia": (
+        "Las fuentes registradas no aportan evidencia válida para clasificar esta celda.",
+        "Buscar en el portal de proveedores del cliente un documento vigente que identifique un cargo de esta familia y nivel.",
+    ),
+    "solo_sugerida": (
+        "Todas las afirmaciones registradas son sugerencias o están pendientes o en conflicto.",
+        "Contrastar las afirmaciones con un organigrama o comunicado vigente del cliente y registrar la cita que las sustenta.",
+    ),
+    "evidencia_parcial": (
+        "Hay afirmaciones de terceros o de profesionales sin confirmación ni corroboración independiente vigente.",
+        "Verificar las afirmaciones en un documento oficial reciente del cliente o corroborarlas con fuentes independientes.",
+    ),
+}
+
+
+def _estado_celda(fila: dict[str, Any]) -> str:
+    if not fila["aplica"]:
+        return "no_aplica"
+    if fila["n_confirmadas"]:
+        return "con_evidencia_cliente"
+    if fila["n_parciales"]:
+        return "evidencia_parcial"
+    if fila["n_afirmaciones"] > 0 and fila["n_afirmaciones"] == fila["n_sugeridas"]:
+        return "solo_sugerida"
+    return "sin_evidencia"
+
+
+@servidor.tool()
+def ver_vacios() -> dict[str, Any]:
+    """Audita las nueve celdas de familia por nivel para localizar brechas de evidencia.
+
+    Devuelve el estado y los conteos de cada celda, los vacíos con motivo y tarea
+    correctiva, el total y la frase de cierre cuando no hay vacíos.
+    """
+    filas = _consultar(
+        """
+        SELECT m.identificador, m.familia, m.nivel, m.aplica, m.consulta_es, m.consulta_en,
+               (SELECT COUNT(*) FROM cargo c
+                WHERE c.familia = m.familia AND c.nivel = m.nivel) AS n_cargos,
+               EXISTS (SELECT 1 FROM cargo c
+                       WHERE c.familia = m.familia AND c.nivel = m.nivel
+                         AND BINARY c.codigo LIKE 'DEMO-%') AS simulado,
+               COUNT(a.id) AS n_afirmaciones,
+               COUNT(CASE WHEN a.estado_evidencia IN ('confirmado_cliente', 'corroborado_independiente')
+                            AND a.vigencia = 'vigente' THEN 1 END) AS n_confirmadas,
+               COUNT(CASE WHEN a.estado_evidencia IN ('reportado_tercero', 'declarado_profesional')
+                          THEN 1 END) AS n_parciales,
+               COUNT(CASE WHEN a.estado_evidencia IN ('sugerido_preverix', 'pendiente_conflicto')
+                          THEN 1 END) AS n_sugeridas
+        FROM celda_matriz m
+        LEFT JOIN afirmacion a ON a.es_historico = 0 AND (
+            a.celda_id = m.id
+            OR EXISTS (
+                SELECT 1 FROM cargo c
+                WHERE c.familia = m.familia AND c.nivel = m.nivel
+                  AND (
+                      (a.sujeto_tipo = 'cargo' AND a.sujeto_id = c.id)
+                      OR EXISTS (
+                          SELECT 1 FROM vinculo v
+                          WHERE v.cargo_id = c.id
+                            AND ((a.sujeto_tipo = 'persona' AND a.sujeto_id = v.persona_id)
+                              OR (a.sujeto_tipo = 'vinculo' AND a.sujeto_id = v.id))
+                      )
+                  )
+            )
+        )
+        GROUP BY m.id, m.identificador, m.familia, m.nivel, m.aplica, m.consulta_es, m.consulta_en
+        ORDER BY m.familia, m.nivel
+        """
+    )
+    celdas = []
+    vacios = []
+    for fila in filas:
+        estado = _estado_celda(fila)
+        celda = {
+            "identificador": fila["identificador"],
+            "familia": fila["familia"],
+            "nivel": fila["nivel"],
+            "estado": estado,
+            "n_cargos": fila["n_cargos"],
+            "n_afirmaciones": fila["n_afirmaciones"],
+            "simulado": bool(fila["simulado"]),
+        }
+        if estado in _CORRECCIONES:
+            motivo, tarea = _CORRECCIONES[estado]
+            for campo, idioma in (("consulta_es", "español"), ("consulta_en", "inglés")):
+                consulta = (fila[campo] or "").strip(" \t\n\r\x00\v")  # trim() de PHP
+                if consulta:
+                    tarea += f" Usar la consulta en {idioma} «{consulta}»."
+            celda.update(motivo=motivo, tarea_correctiva=tarea)
+            vacios.append(celda)
+        celdas.append(celda)
+
+    return {
+        "fecha": datetime.now(timezone(timedelta(hours=-5))).isoformat(timespec="seconds"),
+        "celdas": celdas,
+        "vacios": vacios,
+        "total_vacios": len(vacios),
+        "cierre": None if vacios else (
+            "Sin vacíos detectados en las fuentes registradas; esto no prueba que no existan otros cargos."
+        ),
+    }
+
+
+@servidor.tool()
+def ver_expediente() -> dict[str, Any]:
+    """Consulta la ficha del caso, los pasos R01 y los canales oficiales registrados.
+
+    Úsala para conocer el cliente, el país, la oferta, la ruta, el objetivo y el hito,
+    revisar el estado de las acciones y citar los canales con su código AF-<id> cuando exista.
+    """
+    with _sesion_lectura() as conexion:
+        fichas = _leer_filas(
+            conexion,
+            """
+            SELECT id, cliente, pais, oferta, ruta, objetivo, hito, via_oficial_rfq
+            FROM expediente WHERE es_unico = 1
+            """
+        )
+        if not fichas:
+            return {"expediente": None, "acciones_r01": [], "canales_oficiales": []}
+        ficha = fichas[0]
+        acciones = _leer_filas(
+            conexion,
+            """
+            SELECT a.id, a.paso, a.responsable, a.estado_accion AS estado, a.fecha_prevista,
+                   c.codigo AS codigo_cargo, a.canal_id,
+                   COALESCE(BINARY c.codigo LIKE 'DEMO-%%'
+                         OR BINARY cc.codigo LIKE 'DEMO-%%'
+                         OR BINARY p.identificador LIKE 'DEMO-%%'
+                         OR f.es_simulada = 1 OR BINARY f.codigo LIKE 'DEMO-%%', 0) AS simulado
+            FROM accion a
+            LEFT JOIN cargo c ON c.id = a.cargo_id
+            LEFT JOIN canal ca ON ca.id = a.canal_id
+            LEFT JOIN cargo cc ON cc.id = ca.cargo_id
+            LEFT JOIN persona p ON p.id = ca.persona_id
+            LEFT JOIN fuente f ON f.id = a.fuente_id
+            WHERE a.expediente_id = %s
+            ORDER BY a.id
+            """,
+            (ficha.pop("id"),),
+        )
+        canales = _canales_oficiales(conexion)
+
+    for registro in acciones + canales:
+        registro["simulado"] = bool(registro["simulado"])
+    return {"expediente": ficha, "acciones_r01": acciones, "canales_oficiales": canales}
+
+
+def _canales_oficiales(conexion: pymysql.connections.Connection) -> list[dict[str, Any]]:
+    # Un canal registrado puede tener varias citas o carecer de una afirmación asociada.
+    return _leer_filas(
+        conexion,
+        """
+        SELECT ca.id AS canal_id, ca.nombre, ca.origen,
+               CONCAT('AF-', a.id) AS codigo_afirmacion, a.estado_evidencia, a.vigencia,
+               f.codigo AS fuente_codigo, f.tipo AS fuente_tipo,
+               COALESCE(BINARY c.codigo LIKE 'DEMO-%' OR BINARY p.identificador LIKE 'DEMO-%'
+                     OR f.es_simulada = 1 OR BINARY f.codigo LIKE 'DEMO-%', 0) AS simulado
+        FROM canal ca
+        LEFT JOIN cargo c ON c.id = ca.cargo_id
+        LEFT JOIN persona p ON p.id = ca.persona_id
+        LEFT JOIN v_afirmacion_vigente a
+          ON a.sujeto_tipo = 'canal' AND a.sujeto_id = ca.id AND a.atributo = 'canal'
+        LEFT JOIN fuente f ON f.id = a.fuente_id
+        WHERE ca.origen = 'fuente'
+
+        UNION ALL
+
+        SELECT NULL, a.valor, 'afirmacion', CONCAT('AF-', a.id), a.estado_evidencia, a.vigencia,
+               f.codigo, f.tipo,
+               COALESCE(BINARY c.codigo LIKE 'DEMO-%' OR BINARY p.identificador LIKE 'DEMO-%'
+                     OR f.es_simulada = 1 OR BINARY f.codigo LIKE 'DEMO-%', 0)
+        FROM v_afirmacion_vigente a
+        JOIN fuente f ON f.id = a.fuente_id AND f.tipo = 'oficial_cliente'
+        LEFT JOIN vinculo v ON a.sujeto_tipo = 'vinculo' AND v.id = a.sujeto_id
+        LEFT JOIN cargo c ON c.id = CASE WHEN a.sujeto_tipo = 'cargo' THEN a.sujeto_id ELSE v.cargo_id END
+        LEFT JOIN persona p ON p.id = CASE WHEN a.sujeto_tipo = 'persona' THEN a.sujeto_id ELSE v.persona_id END
+        WHERE a.sujeto_tipo <> 'canal' AND a.atributo = 'canal'
+          AND a.estado_evidencia NOT IN ('sugerido_preverix', 'pendiente_conflicto')
+        ORDER BY nombre, canal_id, codigo_afirmacion
+        """
+    )
 
 
 if __name__ == "__main__":
