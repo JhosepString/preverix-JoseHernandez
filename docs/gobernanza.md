@@ -1,6 +1,6 @@
 # Ficha de gobernanza de PREVERIX
 
-**Responsable del proyecto** · José Antonio Hernández Hernández · Día 6.
+**Versión del Día 6.** 
 
 ## A. Finalidad y usuarios
 
@@ -28,4 +28,4 @@ Gemini propone afirmaciones a partir de textos seleccionados. Copilot consulta e
 
 ## E. Límites conocidos
 
-El alcance es un caso comercial y un conjunto acotado de fuentes. El mapa depende de la evidencia registrada y los vacíos indican qué falta verificar. El producto carece de funciones para contactar personas, tramitar solicitudes de cotización o garantizar ventas. La batería cubre cinco textos y un único modelo de extracción en esta ejecución. [Acta de aceptación](acta-aceptacion.md).
+El alcance es un caso comercial y un conjunto acotado de fuentes. El mapa depende de la evidencia registrada y los vacíos indican qué falta verificar. El producto carece de funciones para contactar personas, tramitar solicitudes de cotización o garantizar ventas. La comprobación con los modelos de los cinco casos oficiales de la batería queda abierta. [Acta de aceptación](acta-aceptacion.md).
