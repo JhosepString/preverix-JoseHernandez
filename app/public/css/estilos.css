@@ -74,16 +74,15 @@ h1, h2, h3 { color: var(--texto); }
   position: sticky;
   top: 0;
   z-index: 50;
-  height: 64px;
+  min-height: 64px;
   background: var(--cabecera);
   border-bottom: 3px solid var(--primario);
   box-shadow: 0 2px 8px rgba(15, 42, 61, 0.25);
 }
 .cabecera-interior {
-  max-width: 1200px;
-  height: 100%;
+  max-width: 1600px;
   margin: 0 auto;
-  padding: 0 24px;
+  padding: 10px 24px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -94,17 +93,18 @@ h1, h2, h3 { color: var(--texto); }
 .marca-nombre { display: block; font-size: 20px; font-weight: 800; letter-spacing: 0.08em; }
 .marca-lema { display: block; font-size: 12px; color: #a9c3d3; }
 
-.pestanas { display: flex; align-items: center; gap: 4px; height: 100%; }
+.pestanas { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-width: 0; }
 .pestana {
   display: flex; align-items: center; gap: 8px;
-  height: 40px;
-  padding: 0 14px;
+  min-height: 40px;
+  padding: 6px 8px;
   border-radius: 8px;
   color: #cfe0ea;
   text-decoration: none;
   font-size: 14px;
   font-weight: 500;
-  white-space: nowrap;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
   transition: background 0.15s, color 0.15s;
 }
 .pestana:hover, .pestana:focus-visible { background: rgba(255, 255, 255, 0.1); color: #fff; }
@@ -122,7 +122,7 @@ h1, h2, h3 { color: var(--texto); }
 .contenedor { max-width: 1200px; margin: 0 auto; padding: 32px 24px 16px; }
 .pie { max-width: 1200px; margin: 0 auto; padding: 16px 24px 40px; color: var(--texto-3); font-size: 13px; }
 
-.pagina { display: grid; gap: var(--separacion); }
+.pagina { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--separacion); }
 .pagina-cabecera { margin-bottom: 4px; }
 .pagina-volver { display: inline-block; font-size: 14px; font-weight: 600; text-decoration: none; margin-bottom: 10px; }
 .pagina-titulo { display: flex; align-items: center; gap: 12px; margin: 0; font-size: 30px; font-weight: 700; line-height: 1.2; }
@@ -147,7 +147,7 @@ h1, h2, h3 { color: var(--texto); }
 }
 .tarjeta-titulo { margin: 0; font-size: 18px; font-weight: 600; }
 .tarjeta-subtitulo { margin: 0; font-size: 15px; font-weight: 600; }
-.rejilla-dos { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: var(--separacion); }
+.rejilla-dos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: var(--separacion); }
 
 /* ---------- 10. notas de invariantes ---------- */
 .nota-inv { display: block; font-size: 12px; font-weight: 500; color: var(--texto-3); margin-top: 2px; }
@@ -439,15 +439,21 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--p
 .estado-accion-bloqueado  { background: var(--peligro-fondo); color: var(--peligro); border-color: #f5c6c0; }
 
 /* ---------- adaptable ---------- */
+@media (max-width: 1499px) {
+  .cabecera-interior { max-width: 1200px; }
+  .pestanas { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 960px) {
+  .cabecera { position: static; }
+  .cabecera-interior { flex-direction: column; align-items: stretch; gap: 10px; }
+}
 @media (max-width: 1100px) {
   .filtros-rejilla { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .pestana-texto { display: none; }
-  .pestana { padding: 0 12px; }
 }
 @media (max-width: 640px) {
-  .cabecera { height: auto; position: static; }
-  .cabecera-interior { flex-direction: column; align-items: flex-start; padding: 12px 16px; gap: 10px; }
-  .pestanas { flex-wrap: wrap; }
+  .cabecera-interior { padding: 12px 16px; }
+  .pestanas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pestana { padding: 6px 4px; gap: 5px; font-size: 13px; }
   .contenedor { padding: 20px 16px 8px; }
   .tarjeta { padding: 16px; }
   .pagina-titulo { font-size: 24px; }

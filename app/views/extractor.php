@@ -85,21 +85,23 @@ $etiquetaFuente = static function (array $f): string {
     <?php if ($resultado['aceptadas'] === []): ?>
       <p class="vacio">Ninguna afirmación nueva<?= $resultado['propuestas'] > 0 ? ' (cero altas)' : '' ?>.</p>
     <?php else: ?>
-      <table class="tabla">
-        <thead><tr><th>Sujeto</th><th>Atributo · valor</th><th>Idioma · traducción</th><th>Estado y vigencia</th><th>Altas en la base</th></tr></thead>
-        <tbody>
-          <?php foreach ($resultado['aceptadas'] as $a): ?>
-            <tr>
-              <td><?= e($nombreSujeto($a)) ?><?= $a['es_vacante'] ? ' <span class="etiqueta sin-vinculo">Vacante · sin titular</span>' : '' ?></td>
-              <td><strong><?= e($a['atributo']) ?>:</strong> <?= e($a['valor']) ?><br>
-                <span class="cita">«<?= e($a['texto_literal']) ?>»</span></td>
-              <td><?= e(mb_strtoupper($a['idioma'])) ?><?= $a['traduccion_es'] !== null ? ' · ' . e($a['traduccion_es']) : '' ?></td>
-              <td><?= etiquetaEstado($a['estado']) ?> <?= etiquetaVigencia($a['vigencia']) ?></td>
-              <td><?= $a['creados'] === [] ? '—' : e(implode('; ', $a['creados'])) ?></td>
-            </tr>
-          <?php endforeach; ?>
-        </tbody>
-      </table>
+      <div class="tabla-marco">
+        <table class="tabla">
+          <thead><tr><th>Sujeto</th><th>Atributo · valor</th><th>Idioma · traducción</th><th>Estado y vigencia</th><th>Altas en la base</th></tr></thead>
+          <tbody>
+            <?php foreach ($resultado['aceptadas'] as $a): ?>
+              <tr>
+                <td><?= e($nombreSujeto($a)) ?><?= $a['es_vacante'] ? ' <span class="etiqueta sin-vinculo">Vacante · sin titular</span>' : '' ?></td>
+                <td><strong><?= e($a['atributo']) ?>:</strong> <?= e($a['valor']) ?><br>
+                  <span class="cita">«<?= e($a['texto_literal']) ?>»</span></td>
+                <td><?= e(mb_strtoupper($a['idioma'])) ?><?= $a['traduccion_es'] !== null ? ' · ' . e($a['traduccion_es']) : '' ?></td>
+                <td><?= etiquetaEstado($a['estado']) ?> <?= etiquetaVigencia($a['vigencia']) ?></td>
+                <td><?= $a['creados'] === [] ? '—' : e(implode('; ', $a['creados'])) ?></td>
+              </tr>
+            <?php endforeach; ?>
+          </tbody>
+        </table>
+      </div>
       <p><a class="boton boton-secundario" href="<?= e(url('directorio')) ?>">Ver en el directorio (P2)</a></p>
     <?php endif; ?>
 
@@ -107,28 +109,30 @@ $etiquetaFuente = static function (array $f): string {
     <?php if ($resultado['descartes'] === []): ?>
       <p class="vacio">Ningún descarte.</p>
     <?php else: ?>
-      <table class="tabla">
-        <thead><tr><th>Regla</th><th>Motivo</th><th>Lo que propuso el modelo</th></tr></thead>
-        <tbody>
-          <?php foreach ($resultado['descartes'] as $d): ?>
-            <?php $p = json_decode($d['afirmacion_json'], true); ?>
-            <tr>
-              <td><span class="etiqueta estado-pendiente_conflicto"><?= e($d['regla']) ?></span></td>
-              <td><?= $d['regla'] === 'VR-1' ? 'La respuesta no cumple el esquema.' : e($d['motivo']) ?></td>
-              <td>
-                <?php if ($d['regla'] === 'VR-1'): ?>
-                  <span class="cita">Respuesta inválida.</span>
-                <?php elseif (is_array($p) && isset($p['atributo'])): ?>
-                  <?= e($nombreSujeto($p)) ?> · <strong><?= e($p['atributo']) ?>:</strong> <?= e($p['valor'] ?? '') ?><br>
-                  <span class="cita">«<?= e($p['texto_literal'] ?? '') ?>»</span>
-                <?php else: ?>
-                  <span class="cita"><?= e(mb_substr($d['afirmacion_json'], 0, 300)) ?></span>
-                <?php endif; ?>
-              </td>
-            </tr>
-          <?php endforeach; ?>
-        </tbody>
-      </table>
+      <div class="tabla-marco">
+        <table class="tabla">
+          <thead><tr><th>Regla</th><th>Motivo</th><th>Lo que propuso el modelo</th></tr></thead>
+          <tbody>
+            <?php foreach ($resultado['descartes'] as $d): ?>
+              <?php $p = json_decode($d['afirmacion_json'], true); ?>
+              <tr>
+                <td><span class="etiqueta estado-pendiente_conflicto"><?= e($d['regla']) ?></span></td>
+                <td><?= $d['regla'] === 'VR-1' ? 'La respuesta no cumple el esquema.' : e($d['motivo']) ?></td>
+                <td>
+                  <?php if ($d['regla'] === 'VR-1'): ?>
+                    <span class="cita">Respuesta inválida.</span>
+                  <?php elseif (is_array($p) && isset($p['atributo'])): ?>
+                    <?= e($nombreSujeto($p)) ?> · <strong><?= e($p['atributo']) ?>:</strong> <?= e($p['valor'] ?? '') ?><br>
+                    <span class="cita">«<?= e($p['texto_literal'] ?? '') ?>»</span>
+                  <?php else: ?>
+                    <span class="cita"><?= e(mb_substr($d['afirmacion_json'], 0, 300)) ?></span>
+                  <?php endif; ?>
+                </td>
+              </tr>
+            <?php endforeach; ?>
+          </tbody>
+        </table>
+      </div>
     <?php endif; ?>
   </section>
 <?php endif; ?>
@@ -138,18 +142,20 @@ $etiquetaFuente = static function (array $f): string {
   <?php if ($ultimas === []): ?>
     <p class="vacio">Todavía no hay extracciones.</p>
   <?php else: ?>
-    <table class="tabla">
-      <thead><tr><th>#</th><th>Fecha y hora</th><th>Fuente</th><th>Prompt</th><th>Resultado</th><th>Propuestas</th><th>Aceptadas</th><th>Descartadas</th></tr></thead>
-      <tbody>
-        <?php foreach ($ultimas as $u): ?>
-          <tr>
-            <td><?= e($u['id']) ?></td><td><?= e($u['fecha_hora']) ?></td><td><?= e($u['fuente_codigo'] ?? 'oficial') ?></td>
-            <td><?= e($u['prompt_version']) ?> (<?= e($u['proveedor']) ?>)</td><td><?= e($u['resultado']) ?></td>
-            <td><?= e($u['propuestas']) ?></td><td><?= e($u['aceptadas']) ?></td><td><?= e($u['descartadas']) ?></td>
-          </tr>
-        <?php endforeach; ?>
-      </tbody>
-    </table>
+    <div class="tabla-marco">
+      <table class="tabla">
+        <thead><tr><th>#</th><th>Fecha y hora</th><th>Fuente</th><th>Prompt</th><th>Resultado</th><th>Propuestas</th><th>Aceptadas</th><th>Descartadas</th></tr></thead>
+        <tbody>
+          <?php foreach ($ultimas as $u): ?>
+            <tr>
+              <td><?= e($u['id']) ?></td><td><?= e($u['fecha_hora']) ?></td><td><?= e($u['fuente_codigo'] ?? 'oficial') ?></td>
+              <td><?= e($u['prompt_version']) ?> (<?= e($u['proveedor']) ?>)</td><td><?= e($u['resultado']) ?></td>
+              <td><?= e($u['propuestas']) ?></td><td><?= e($u['aceptadas']) ?></td><td><?= e($u['descartadas']) ?></td>
+            </tr>
+          <?php endforeach; ?>
+        </tbody>
+      </table>
+    </div>
   <?php endif; ?>
 </section>
 </div>
