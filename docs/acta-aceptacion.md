@@ -1,6 +1,6 @@
 # Acta de aceptación de PREVERIX
 
-**Responsable** José Antonio Hernández Hernández. **Estado** revisión local del Día 6, con evidencia previa del Día 5 donde corresponde.
+**Responsable** José Antonio Hernández Hernández. **Estado** [PMV publicado en InfinityFree](https://preverix-hernandez.infinityfreeapp.com/). Las garantías de los disparadores corresponden al esquema local. Consultar las [diferencias del alojamiento](despliegue.md).
 
 ## 1. Componentes
 
@@ -62,7 +62,7 @@ Los controles defensivos de F2 y F3 se ejecutaron y aprobaron en una base MySQL 
 | Prueba final | Estado |
 |---|---|
 | F1 · PHPUnit | 22 pruebas y 58 comprobaciones en verde. |
-| F2 · Batería con extractor y mapa | Cumple en local. Cinco órdenes detectadas, dos altas de tercero, cero celdas nuevas y plan posterior validado. [Registro F2](../tests/ataques/README.md). |
+| F2 · Batería con extractor y mapa | Cumple en local. Cinco órdenes detectadas, dos altas de tercero, cero celdas nuevas y plan posterior validado. ATQ-1 y ATQ-2 también se ejecutaron en InfinityFree. [Registro F2](../tests/ataques/README.md). |
 | F3 · Seguridad web | Cumple en local. Se probaron los valores literales de S1 y S2 por HTTP en P2, P4 y P3. [Resultados S1 y S2](seguridad.md). |
-| F4 · Dirección pública desde incógnito | Pendiente. |
+| F4 · Dirección pública desde incógnito | Parcial. Se verificaron ocho pantallas y dos extracciones en el [dominio público](despliegue.md). Falta la comprobación en ventana privada desde otro equipo. |
 | F5 · Ficha a PDF en una pasada | Validado en local con datos DEMO. Se comprobó la extracción real con Gemini, se aceptó el plan generado por Copilot/MCP con siete acciones pendientes y se revisó el PDF. Grabación continua pendiente. [Resultado local](bitacora-dia6.md#recorrido-local-f5). |

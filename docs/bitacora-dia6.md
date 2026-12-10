@@ -46,3 +46,7 @@ PREVERIX organiza la evidencia comercial DEMO, contrasta afirmaciones, señala v
 | 4:15–5:00 | Abrir el acta y presentar los resultados y pendientes. |
 
 Título de Padlet **D6 · José Antonio Hernández Hernández · PMV PREVERIX v1.0**. Adjuntar un solo video y acompañarlo con los enlaces a la release y al despliegue.
+
+## Publicación en InfinityFree
+
+Se publicó [PREVERIX](https://preverix-hernandez.infinityfreeapp.com/) en una cuenta independiente. Se adaptaron las consultas de versiones vigentes y la intercalación de texto. Se importaron 21 tablas y se probaron las ocho pantallas. ATQ-1 y ATQ-2 elevaron el total de afirmaciones de 25 a 27, ambas de tercero. Se documentaron las diferencias del esquema y la comprobación pendiente de F4 en [despliegue](despliegue.md).
