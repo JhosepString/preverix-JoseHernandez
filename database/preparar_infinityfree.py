@@ -36,7 +36,7 @@ def empaquetar(destino):
         for folder in ("controllers", "models", "services", "views", "public"):
             base = ROOT / "app" / folder
             for source in base.rglob("*"):
-                if not source.is_file() or source.suffix not in {".php", ".css", ".js", ".png", ".svg", ".ico", ".woff2"}:
+                if not source.is_file() or source.suffix not in {".php", ".css", ".js", ".png", ".jpg", ".svg", ".ico", ".woff2"}:
                     continue
                 path = source.relative_to(base) if folder == "public" else Path("privado") / source.relative_to(ROOT)
                 data = source.read_bytes()

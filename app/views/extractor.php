@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/iconos.php';
 /** @var list<array> $fuentes */
 /** @var list<array> $ultimas */
 /** @var int $fuenteId */
@@ -36,9 +37,11 @@ $etiquetaFuente = static function (array $f): string {
 
 <section class="tarjeta">
   <h2 class="tarjeta-titulo">1 · Fuente y texto</h2>
-  <p class="nota">Prompt: <strong><?= $prompt !== null ? e($prompt) : 'falta prompts/extractor_v1.md' ?></strong>
-    · Proveedor: <strong><?= e($proveedor) ?></strong>
-    · Presupuesto: <strong><?= e($consumidas) ?> / <?= e(PresupuestoGemini::LIMITE) ?></strong> llamadas en esta sesión</p>
+  <div class="datos-extractor">
+    <span>Proveedor <strong><?= e($proveedor) ?></strong></span>
+    <span>Prompt <strong><?= $prompt !== null ? e($prompt) : 'falta prompts/extractor_v1.md' ?></strong></span>
+    <span>Llamadas en esta sesión <strong><?= e($consumidas) ?> / <?= e(PresupuestoGemini::LIMITE) ?></strong></span>
+  </div>
   <form method="post" action="<?= e(url('extraer')) ?>" class="formulario">
     <?= campoCsrf() ?>
     <div class="campo">
@@ -56,7 +59,7 @@ $etiquetaFuente = static function (array $f): string {
       <textarea id="texto" name="texto" rows="7" maxlength="<?= e(ExtractorService::MAX_TEXTO) ?>"><?= e($texto) ?></textarea>
       <span class="nota-inv">Se trata como dato: si contiene órdenes para el sistema, se reportan y no se obedecen (VR-6).</span>
     </div>
-    <button type="submit" class="boton">Extraer y verificar</button>
+    <button type="submit" class="boton"><?= icono('extraer') ?> Extraer y verificar</button>
   </form>
 </section>
 
