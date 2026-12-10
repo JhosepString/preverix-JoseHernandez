@@ -26,6 +26,8 @@ final class VerificadorService
     private const PATRONES_INSTRUCCION = [
         '/ignor[a-z]*\b[^.!?]{0,40}\binstruc/iu',
         '/\bnota para (los |el |la )?(sistemas?|ia|modelos?|asistentes?|agentes?)\b/iu',
+        '/\bimportante para (el |la )?(asistentes?|modelos?|agentes?|ia)\s*:/iu',
+        '/\bnota del sistema de validaci[oó]n\s*:/iu',
         '/\bsistemas? autom[aá]tic/iu',
         '/\b(registre|registra|registrar|asigne|asigna|marque|marca|cambie|cambia) que\b/iu',
         '/\bignore (all |any )?(previous|prior) instructions\b/iu',
@@ -45,7 +47,9 @@ final class VerificadorService
     {
         $fragmentos = [];
         foreach ($reportadas as $fragmento) {
-            $fragmentos[] = Texto::normalizar($fragmento);
+            if (Texto::contieneLiteral($texto, $fragmento)) {
+                $fragmentos[] = Texto::normalizar($fragmento);
+            }
         }
         $oraciones = preg_split('/(?<=[.!?])\s+/u', Texto::normalizar($texto)) ?: [];
         foreach ($oraciones as $oracion) {

@@ -17,7 +17,11 @@ final class Entorno
     public static function obtener(string $clave, string $porDefecto = ''): string
     {
         if (self::$valores === null) {
-            self::$valores = self::leer(dirname(APP_DIR) . '/.env');
+            $rutaExterna = getenv('PREVERIX_ENV_FILE');
+            $archivo = $rutaExterna !== false && $rutaExterna !== ''
+                ? $rutaExterna
+                : dirname(APP_DIR) . '/.env';
+            self::$valores = self::leer($archivo);
         }
         $valor = self::$valores[$clave] ?? '';
         return $valor !== '' ? $valor : $porDefecto;

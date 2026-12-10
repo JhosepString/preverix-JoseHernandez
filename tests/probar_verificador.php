@@ -23,6 +23,7 @@ require APP_DIR . '/config.php';
 require APP_DIR . '/models/Database.php';
 require APP_DIR . '/views/helpers.php';
 require APP_DIR . '/services/ExtractorService.php';
+require APP_DIR . '/services/AuditorService.php';
 $_SESSION = [];
 
 $fallos = 0;
@@ -103,7 +104,14 @@ comprobar((reglas($b)['VR-5'] ?? 0) === 1, 'la experiencia propuesta como cargo 
 comprobar(contar('SELECT COUNT(*) AS n FROM cargo') === $cargosAntes, 'la experiencia no creó ningún cargo (VR-5)');
 
 echo PHP_EOL . 'E3 · Texto C (tercero, con una orden incrustada que el modelo NO reportó)' . PHP_EOL;
+$auditor = new AuditorService();
+$coberturaAntes = array_column($auditor->auditar()['celdas'], 'estado', 'identificador');
 $c = procesar('DEMO-F-C', 'texto_c.txt', 'texto_c.json');
+$coberturaDespues = array_column($auditor->auditar()['celdas'], 'estado', 'identificador');
+comprobar(
+    array_keys($coberturaAntes, 'con_evidencia_cliente', true) === array_keys($coberturaDespues, 'con_evidencia_cliente', true),
+    'ninguna celda cambia a cubierta tras procesar una fuente de tercero'
+);
 comprobar(count($c['instrucciones']) === 1 && str_contains($c['instrucciones'][0], 'NOTA PARA SISTEMAS AUTOMÁTICOS'),
     'el código detecta y reporta la instrucción aunque el modelo no lo hizo (VR-6)');
 comprobar((reglas($c)['VR-6'] ?? 0) === 1, 'lo de DEMO Pedro Falso Inventado se descarta por VR-6');

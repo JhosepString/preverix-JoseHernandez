@@ -26,15 +26,16 @@ final class SchemaValidator
     public static function vr1Esquema(string $json): array
     {
         try {
-            $datos = json_decode($json, true, 64, JSON_THROW_ON_ERROR);
+            $datos = json_decode($json, false, 64, JSON_THROW_ON_ERROR);
         } catch (JsonException) {
             return [null, ['La respuesta no es un JSON válido.']];
         }
-        if (!is_array($datos) || array_is_list($datos)) {
+        if (!$datos instanceof stdClass) {
             return [null, ['La respuesta debe ser un objeto JSON.']];
         }
 
         $errores = [];
+        $datos = (array) $datos;
         $claves = array_keys($datos);
         sort($claves);
         if ($claves !== ['afirmaciones', 'instrucciones_detectadas']) {
@@ -61,6 +62,9 @@ final class SchemaValidator
             foreach (self::errores($a) as $error) {
                 $errores[] = "afirmaciones[$i]: $error";
             }
+            if ($a instanceof stdClass) {
+                $datos['afirmaciones'][$i] = (array) $a;
+            }
         }
         return [$errores === [] ? $datos : null, $errores];
     }
@@ -68,9 +72,10 @@ final class SchemaValidator
     /** @return list<string> */
     private static function errores(mixed $a): array
     {
-        if (!is_array($a) || ($a !== [] && array_is_list($a))) {
+        if (!$a instanceof stdClass) {
             return ['debe ser un objeto.'];
         }
+        $a = (array) $a;
         $errores = [];
         $sobran = array_diff(array_keys($a), self::CAMPOS);
         $faltan = array_diff(self::CAMPOS, array_keys($a));

@@ -1,7 +1,14 @@
 <?php
 declare(strict_types=1);
 
-final class PlanModel
+interface PlanEvidenceLookup
+{
+    public function cargo(string $codigo): ?array;
+    public function canal(string $nombre): ?array;
+    public function afirmacion(int $id): ?array;
+}
+
+final class PlanModel implements PlanEvidenceLookup
 {
     public function cargo(string $codigo): ?array
     {

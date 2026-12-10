@@ -9,14 +9,20 @@ declare(strict_types=1);
 
 define('APP_DIR', dirname(__DIR__));
 
-$archivoConfig = APP_DIR . '/config.php';
-if (!is_file($archivoConfig)) {
+ini_set('display_errors', '0');
+try {
+    $archivoConfig = APP_DIR . '/config.php';
+    if (!is_file($archivoConfig)) {
+        throw new RuntimeException('Falta la configuración de la aplicación.');
+    }
+    require $archivoConfig;
+} catch (Throwable $error) {
+    error_log('PREVERIX configuración: ' . $error->getMessage());
     http_response_code(500);
     header('Content-Type: text/plain; charset=utf-8');
-    echo 'Falta app/config.php. Copie app/config.example.php como app/config.php y complete sus valores.';
+    echo 'La aplicación no está disponible en este momento.';
     exit;
 }
-require $archivoConfig;
 require APP_DIR . '/models/Database.php';
 require APP_DIR . '/views/helpers.php';
 

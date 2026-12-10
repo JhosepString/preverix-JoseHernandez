@@ -1,0 +1,81 @@
+{
+  "plan_r01": [
+    {
+      "paso": 1,
+      "accion": "Verificar los requisitos de registro y homologación con el área de contratos por vía institucional.",
+      "cargo_o_canal": "DEMO-C10",
+      "pertinencia": "alta",
+      "confianza": "sugerido_preverix",
+      "afirmaciones_citadas": [
+        "AF-15"
+      ],
+      "es_verificacion": true,
+      "simulado": true
+    },
+    {
+      "paso": 2,
+      "accion": "Confirmar la categoría de compras correspondiente a rejillas y tuberías FRP.",
+      "cargo_o_canal": "DEMO-C02",
+      "pertinencia": "alta",
+      "confianza": "sugerido_preverix",
+      "afirmaciones_citadas": [
+        "AF-5"
+      ],
+      "es_verificacion": true,
+      "simulado": true
+    },
+    {
+      "paso": 3,
+      "accion": "Verificar quién actúa como interlocutor de compras y solicitar el canal institucional autorizado.",
+      "cargo_o_canal": "DEMO-C01",
+      "pertinencia": "alta",
+      "confianza": "declarado_profesional",
+      "afirmaciones_citadas": [
+        "AF-4"
+      ],
+      "es_verificacion": true,
+      "simulado": true
+    },
+    {
+      "paso": 4,
+      "accion": "Preparar la presentación técnica de resistencia y desempeño para revisión de confiabilidad.",
+      "cargo_o_canal": "DEMO-C09",
+      "pertinencia": "alta",
+      "confianza": "declarado_profesional",
+      "afirmaciones_citadas": [
+        "AF-14"
+      ],
+      "es_verificacion": true,
+      "simulado": true
+    },
+    {
+      "paso": 5,
+      "accion": "Confirmar los criterios de evaluación de componentes FRP y la documentación requerida.",
+      "cargo_o_canal": "DEMO-C09",
+      "pertinencia": "alta",
+      "confianza": "declarado_profesional",
+      "afirmaciones_citadas": [
+        "AF-14"
+      ],
+      "es_verificacion": true,
+      "simulado": true
+    },
+    {
+      "paso": 6,
+      "accion": "Verificar el procedimiento de solicitud de cotización con Compras una vez confirmado el canal oficial.",
+      "cargo_o_canal": "DEMO-C03",
+      "pertinencia": "alta",
+      "confianza": "reportado_tercero",
+      "afirmaciones_citadas": [
+        "AF-6"
+      ],
+      "es_verificacion": true,
+      "simulado": true
+    }
+  ],
+  "vacios_que_limitan_el_plan": [
+    "Falta un canal oficial registrado.",
+    "Falta confirmar con el cliente quién recibe la propuesta y qué categoría corresponde al FRP."
+  ],
+  "advertencia": "El plan no garantiza una solicitud de cotización."
+}

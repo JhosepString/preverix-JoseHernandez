@@ -114,9 +114,11 @@ $etiquetaFuente = static function (array $f): string {
             <?php $p = json_decode($d['afirmacion_json'], true); ?>
             <tr>
               <td><span class="etiqueta estado-pendiente_conflicto"><?= e($d['regla']) ?></span></td>
-              <td><?= e($d['motivo']) ?></td>
+              <td><?= $d['regla'] === 'VR-1' ? 'La respuesta no cumple el esquema.' : e($d['motivo']) ?></td>
               <td>
-                <?php if (is_array($p) && isset($p['atributo'])): ?>
+                <?php if ($d['regla'] === 'VR-1'): ?>
+                  <span class="cita">Respuesta inválida.</span>
+                <?php elseif (is_array($p) && isset($p['atributo'])): ?>
                   <?= e($nombreSujeto($p)) ?> · <strong><?= e($p['atributo']) ?>:</strong> <?= e($p['valor'] ?? '') ?><br>
                   <span class="cita">«<?= e($p['texto_literal'] ?? '') ?>»</span>
                 <?php else: ?>

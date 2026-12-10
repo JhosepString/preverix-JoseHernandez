@@ -15,7 +15,7 @@ final class PlanValidator
     private const HITOS = ['registro', 'categoria', 'interlocutor', 'presentacion', 'evaluacion', 'solicitud de cotizacion'];
     private const ESTADOS_VERIFICACION = ['sugerido_preverix', 'pendiente_conflicto'];
 
-    public function __construct(private readonly PlanModel $modelo = new PlanModel())
+    public function __construct(private readonly PlanEvidenceLookup $modelo = new PlanModel())
     {
     }
 

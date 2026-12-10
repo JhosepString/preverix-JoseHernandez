@@ -41,6 +41,12 @@ final class AuditorService
             ORDER BY m.familia, m.nivel
             SQL);
 
+        return $this->auditarFilas($filas);
+    }
+
+    /** Clasifica los conteos obtenidos de la consulta de auditoría. */
+    public function auditarFilas(array $filas): array
+    {
         $celdas = [];
         $vacios = [];
         foreach ($filas as $fila) {

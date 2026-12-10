@@ -9,10 +9,9 @@
   </header>
 
   <?php if ($conectado): ?>
-    <p class="aviso aviso-exito"><span>Conexión con MySQL correcta (base <strong><?= e(DB_NAME) ?></strong>).</span></p>
+    <p class="aviso aviso-exito"><span>Conexión con la base de datos correcta.</span></p>
   <?php else: ?>
-    <p class="aviso aviso-error"><span>No se pudo conectar con MySQL. Revise <code>app/config.php</code> y que la base
-      <strong><?= e(DB_NAME) ?></strong> esté importada (<code>database/schema.sql</code> y <code>database/seed.sql</code>).</span></p>
+    <p class="aviso aviso-error"><span>No se pudo conectar con la base de datos. Inténtelo de nuevo más tarde.</span></p>
   <?php endif; ?>
 
   <div class="rejilla-dos">

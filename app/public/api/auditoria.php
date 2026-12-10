@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+ini_set('display_errors', '0');
+
 define('APP_DIR', dirname(__DIR__, 2));
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
