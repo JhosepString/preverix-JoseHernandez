@@ -24,7 +24,7 @@ $grupos = [
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><?= e($titulo) ?> · PREVERIX</title>
-  <link rel="stylesheet" href="<?= e(recurso('css/estilos.css?v=7.1')) ?>">
+  <link rel="stylesheet" href="<?= e(recurso('css/estilos.css?v=7.2')) ?>">
 </head>
 <body>
   <header class="cabecera">

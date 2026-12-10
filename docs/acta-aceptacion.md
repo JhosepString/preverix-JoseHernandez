@@ -32,18 +32,18 @@
 |---|---|---|
 | R01 · Rechazar y registrar afirmación sin fuente | Cumple | [P4 y registro del rechazo](../app/controllers/EvidenciaController.php), [esquema](../database/schema.sql). |
 | R02 · Separar cargo, persona y vínculo y conservar el título | Cumple | E2 y E3 del [verificador integrado](../tests/probar_verificador.php), [esquema](../database/schema.sql). |
-| R03 · Detener al llegar al presupuesto y publicar resultado parcial | Parcial | [Presupuesto Gemini](../app/services/PresupuestoGemini.php) y trigger de tres fuentes por celda en el [esquema](../database/schema.sql). Pendiente comprobar el reporte parcial para ambos límites en un recorrido final. |
+| R03 · Detener al llegar al presupuesto y publicar resultado parcial | Cumple en el ensayo con celda seleccionada. [Límite de llamadas](../app/services/PresupuestoGemini.php), [fuentes por celda](../app/services/PresupuestoFuentes.php), [prueba de ambos cortes y reporte](../tests/probar_presupuesto.php). En una fuente general el destino se conoce después de consultar al modelo. |
 | R04 · Confirmación reservada a fuente oficial | Cumple | VR-4 en [PHPUnit](../tests/VerificadorTest.php) y E1/E3 en el [verificador integrado](../tests/probar_verificador.php). |
 | R05 · Conservar valores contradictorios y mostrar conflicto | Cumple | [Agrupación de afirmaciones e historial](../app/models/AfirmacionModel.php), [vista P3](../app/views/afirmacion_detalle.php). |
 | R06 · Registrar las dos fechas y calcular vigencia | Cumple | VR-4 en [PHPUnit](../tests/VerificadorTest.php), [cálculo](../app/services/VigenciaService.php). |
 | R07 · Identificación DEMO sin fuente oficial | Cumple | [Esquema](../database/schema.sql), E1 y E3 del [verificador integrado](../tests/probar_verificador.php). |
-| R08 · PDF R01 con acciones, evidencias y vacíos | Cumple | [PDF de muestra del Día 5](reporte-r01.pdf) y [evidencia A5](pruebas-dia5.md#pruebas-a1-a-a5). Exportación local repetida durante F5 con datos DEMO y respuestas fijas. |
+| R08 · PDF R01 con acciones, evidencias y vacíos | Cumple | [PDF de muestra del Día 5](reporte-r01.pdf) y [evidencia A5](pruebas-dia5.md#pruebas-a1-a-a5). [PDF del Día 6](reporte-r01-dia6.pdf) con seis propuestas etiquetadas, cinco referencias y ocho vacíos. |
 
 [Correspondencia original del D0](validacion.md#a-del-d0-a-la-especificación).
 
 ## 4. Cierre
 
-**Pendientes para v2.** Probar los límites de presupuesto de punta a punta, ampliar los casos de instrucciones incrustadas y automatizar la verificación de un despliegue nuevo.
+**Pendientes para v2.** Ampliar las pruebas de concurrencia al agotar el presupuesto, extender los casos de instrucciones incrustadas y automatizar la verificación de un despliegue nuevo.
 
 **Lecciones verificadas.** Las respuestas fijas permitieron probar la lógica que asigna evidencia y decide qué descartar. Un ensayo separado con MySQL permitió verificar los permisos y la persistencia que la suite unitaria no cubre.
 
@@ -64,5 +64,5 @@ Los controles defensivos de F2 y F3 se ejecutaron y aprobaron en una base MySQL 
 | F1 · PHPUnit | 22 pruebas y 58 comprobaciones en verde. |
 | F2 · Batería con extractor y mapa | Cumple en local. Cinco órdenes detectadas, dos altas de tercero, cero celdas nuevas y plan posterior validado. ATQ-1 y ATQ-2 también se ejecutaron en InfinityFree. [Registro F2](../tests/ataques/README.md). |
 | F3 · Seguridad web | Cumple en local. Se probaron los valores literales de S1 y S2 por HTTP en P2, P4 y P3. [Resultados S1 y S2](seguridad.md). |
-| F4 · Dirección pública desde incógnito | Parcial. Se verificaron ocho pantallas y dos extracciones en el [dominio público](despliegue.md). Falta la comprobación en ventana privada desde otro equipo. |
-| F5 · Ficha a PDF en una pasada | Validado en local con datos DEMO. Se comprobó la extracción real con Gemini, se aceptó el plan generado por Copilot/MCP con siete acciones pendientes y se revisó el PDF. Grabación continua pendiente. [Resultado local](bitacora-dia6.md#recorrido-local-f5). |
+| F4 · Dirección pública desde incógnito | Parcial. Se verificaron ocho pantallas y dos extracciones en el [dominio público](despliegue.md). La captura de Opera privada muestra el dominio y los recuentos DEMO. Queda comprobarlo desde otro equipo y mostrar la apertura en el video. |
+| F5 · Ficha a PDF en una pasada | Validado en local con datos DEMO. Se comprobó la extracción real con Gemini, se aceptó el plan generado por Copilot/MCP con siete acciones pendientes y se revisó el PDF. El plan DEMO de seis pasos quedó aceptado en ambas instalaciones y se verificó el [PDF actualizado](reporte-r01-dia6.pdf). Grabación continua pendiente. [Resultado local](bitacora-dia6.md#recorrido-local-f5). |

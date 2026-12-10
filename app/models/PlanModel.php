@@ -23,7 +23,7 @@ final class PlanModel implements PlanEvidenceLookup
                  SELECT c.id, 0 AS prioridad
                  FROM canal c
                  WHERE c.origen = 'fuente'
-                   AND c.nombre COLLATE utf8mb4_0900_ai_ci = ?
+                   AND c.nombre COLLATE utf8mb4_unicode_ci = ?
                  UNION ALL
                  SELECT c.id, 1 AS prioridad
                  FROM v_afirmacion_vigente a
@@ -32,7 +32,7 @@ final class PlanModel implements PlanEvidenceLookup
                  WHERE a.atributo = 'canal' AND a.vigencia = 'vigente'
                    AND a.estado_evidencia NOT IN ('sugerido_preverix', 'pendiente_conflicto')
                    AND (a.sujeto_tipo <> 'canal' OR c.origen = 'fuente')
-                   AND a.valor COLLATE utf8mb4_0900_ai_ci = ?
+                   AND a.valor COLLATE utf8mb4_unicode_ci = ?
              ) AS coincidencias
              ORDER BY prioridad, id IS NULL, id
              LIMIT 1",
@@ -93,7 +93,7 @@ final class PlanModel implements PlanEvidenceLookup
                 $paso['confianza'],
                 implode(', ', $paso['afirmaciones_citadas']),
                 $fechaHora->format('Y-m-d'),
-                (int) $paso['es_verificacion'],
+                1, // Toda acción del plan es una propuesta, incluso con evidencia confirmada.
             ]);
         }
     }

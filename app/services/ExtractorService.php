@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once APP_DIR . '/services/Entorno.php';
+require_once APP_DIR . '/services/PresupuestoFuentes.php';
 require_once APP_DIR . '/services/Texto.php';
 require_once APP_DIR . '/services/VigenciaService.php';
 require_once APP_DIR . '/services/SchemaValidator.php';
@@ -49,7 +50,7 @@ final class ExtractorService
      * @return array{error?: string, extraccion_id?: int, aceptadas?: list<array>, descartes?: list<array>,
      *               instrucciones?: list<string>, propuestas?: int, intentos?: int, prompt_version?: string}
      */
-    public function procesar(int $fuenteId, string $texto): array
+    public function procesar(int $fuenteId, string $texto, ?int $celdaObjetivo = null): array
     {
         $fuente = $this->modelo->fuente($fuenteId);
         if ($fuente === null) {
@@ -62,6 +63,21 @@ final class ExtractorService
             return ['error' => 'El texto admite como máximo ' . self::MAX_TEXTO . ' caracteres.'];
         }
 
+        try {
+            return $this->extraer($fuente, $texto, $celdaObjetivo);
+        } catch (DomainException $e) {
+            return ['error' => $e->getMessage()];
+        }
+    }
+
+    private function extraer(array $fuente, string $texto, ?int $celdaObjetivo): array
+    {
+        $fuenteId = (int) $fuente['id'];
+        if ($celdaObjetivo !== null) {
+            Database::transaccion(static function () use ($celdaObjetivo, $fuenteId): void {
+                PresupuestoFuentes::comprobar($celdaObjetivo, $fuenteId, false);
+            });
+        }
         $cliente = new GeminiClient();
         try {
             $prompt = self::prompt();
@@ -83,21 +99,32 @@ final class ExtractorService
                 $cliente->verificarConfiguracion();
             }
             while ($intentos < 2 && $respuesta === null) {
-                $intentos++;
                 PresupuestoGemini::consumir($prompt['version']);
-                $crudo = $this->llamarModelo !== null
-                    ? ($this->llamarModelo)($prompt['texto'], $texto)
-                    : $cliente->generar($prompt['texto'], $texto);
+                $intentos++;
+                try {
+                    $crudo = $this->llamarModelo !== null
+                        ? ($this->llamarModelo)($prompt['texto'], $texto)
+                        : $cliente->generar($prompt['texto'], $texto);
+                } catch (ModeloNoDisponible $e) {
+                    if ($e->getCode() === CURLE_OPERATION_TIMEDOUT && $intentos < 2) {
+                        continue;
+                    }
+                    throw $e;
+                }
+                unset($_SESSION['fallo_modelo']);
                 [$respuesta, $errores] = SchemaValidator::vr1Esquema($crudo);
             }
         } catch (ModeloNoDisponible $e) {
+            if (PresupuestoGemini::consumidas() < PresupuestoGemini::LIMITE) {
+                $_SESSION['fallo_modelo'] = $e->getMessage();
+            }
             if ($intentos > 0) {
                 $this->modelo->crearExtraccion($this->datosExtraccion($fuenteId, $texto, $prompt['version'], $cliente, $intentos, 'error_api', null, null));
             }
             return ['error' => $e->getMessage()];
         }
 
-        return Database::transaccion(function () use ($fuente, $texto, $prompt, $cliente, $intentos, $respuesta, $crudo, $errores) {
+        return Database::transaccion(function () use ($fuente, $texto, $prompt, $cliente, $intentos, $respuesta, $crudo, $errores, $celdaObjetivo) {
             if ($respuesta === null) {
                 // VR-1: la respuesta completa se rechaza; nada entra a la base.
                 $id = $this->modelo->crearExtraccion($this->datosExtraccion((int) $fuente['id'], $texto, $prompt['version'], $cliente, $intentos, 'rechazada_esquema', $crudo, null));
@@ -107,6 +134,9 @@ final class ExtractorService
                 return ['extraccion_id' => $id, 'aceptadas' => [], 'descartes' => $this->modelo->descartesDe($id),
                         'instrucciones' => [], 'propuestas' => 0, 'intentos' => $intentos, 'prompt_version' => $prompt['version'],
                         'error' => 'La respuesta del modelo no cumplió el esquema (VR-1); no se guardó ninguna afirmación.'];
+            }
+            if ($celdaObjetivo !== null) {
+                PresupuestoFuentes::comprobar($celdaObjetivo, (int) $fuente['id'], true);
             }
             return $this->verificarYGuardar($fuente, $texto, $prompt['version'], $cliente, $intentos, $respuesta, $crudo);
         });
@@ -240,6 +270,9 @@ final class ExtractorService
             }
         }
 
+        PresupuestoFuentes::registrarSujeto([
+            'celda_id' => $celda, 'sujeto_tipo' => $a['sujeto_tipo'], 'sujeto_id' => $sujetoId,
+        ], (int) $fuente['id']);
         $idAfirmacion = $this->modelo->insertarAfirmacion([
             'fuente_id' => (int) $fuente['id'], 'sujeto_tipo' => $a['sujeto_tipo'], 'sujeto_id' => $sujetoId,
             'atributo' => $a['atributo'], 'valor' => $a['valor'], 'cita_textual' => $a['texto_literal'],

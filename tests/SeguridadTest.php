@@ -11,7 +11,8 @@ final class SeguridadTest extends TestCase
         if (!defined('BASE_URL')) {
             define('BASE_URL', 'http://127.0.0.1/');
         }
-        $fuentes = $ultimas = [];
+        $fuentes = $ultimas = $celdas = [];
+        $celda = false;
         $fuenteId = $consumidas = 0;
         $texto = '';
         $error = null;

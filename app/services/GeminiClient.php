@@ -158,7 +158,7 @@ final class GeminiClient
                 in_array($errorCurl, [35, 51, 58, 60, 77], true)
                     => "No se pudo verificar el certificado HTTPS del proveedor (cURL $errorCurl): indique en CURL_CA_BUNDLE del .env la ruta de cacert.pem.",
                 default => "No se pudo conectar con el modelo (cURL $errorCurl): revise la conexión a internet.",
-            });
+            }, $errorCurl);
         }
         if ($codigo === 429) {
             throw new ModeloNoDisponible('Se agotó la cuota del proveedor. Contingencia: LLM_PROVEEDOR=groq en el .env.');

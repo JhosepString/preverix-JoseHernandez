@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/../services/PresupuestoFuentes.php';
+
 /**
  * Afirmaciones con su fuente y su historial de versiones (INV-1, INV-4, INV-6).
  *
@@ -111,6 +113,14 @@ final class AfirmacionModel
     /** Registra una afirmación nueva (versión 1). Devuelve su id. */
     public function registrar(array $d): int
     {
+        return Database::transaccion(function () use ($d): int {
+            PresupuestoFuentes::registrarSujeto($d, (int) $d['fuente_id']);
+            return $this->insertarPrimeraVersion($d);
+        });
+    }
+
+    private function insertarPrimeraVersion(array $d): int
+    {
         Database::ejecutar(
             'INSERT INTO afirmacion (fuente_id, sujeto_tipo, sujeto_id, atributo, valor, cita_textual,
                                      estado_evidencia, vigencia, version, es_historico, reemplaza_a_id,
@@ -154,6 +164,7 @@ final class AfirmacionModel
                 throw new DomainException('La afirmación ya es histórica: solo se corrige la versión vigente.');
             }
 
+            PresupuestoFuentes::registrarSujeto($anterior, (int) $d['fuente_id']);
             $pdo->prepare(
                 'INSERT INTO afirmacion (fuente_id, sujeto_tipo, sujeto_id, atributo, valor, cita_textual,
                                          estado_evidencia, vigencia, version, es_historico, reemplaza_a_id,

@@ -16,6 +16,7 @@
         <tr>
           <td><?= e($paso['paso']) ?></td>
           <td>
+            <?= etiquetaEstado('sugerido_preverix') ?><br>
             <?= e($paso['accion']) ?>
             <?php if ($paso['simulado']): ?>
               <?= etiquetaSimulado() ?>

@@ -60,7 +60,7 @@ final class PlanController
             if (!mb_check_encoding($aceptadoPor, 'UTF-8') || $aceptadoPor === '' || mb_strlen($aceptadoPor, 'UTF-8') > 100) {
                 return [$plan, ['Ingrese el nombre de quien acepta el plan (hasta 100 caracteres).']];
             }
-            $expediente = Database::consultarUno('SELECT id FROM expediente WHERE es_unico = 1 FOR SHARE');
+            $expediente = Database::consultarUno('SELECT id FROM expediente WHERE es_unico = 1 LOCK IN SHARE MODE');
             if ($expediente === null) {
                 return [$plan, ['Cree la ficha del expediente antes de aceptar el plan.']];
             }

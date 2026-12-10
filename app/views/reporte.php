@@ -4,6 +4,17 @@
     <button class="boton" type="button" onclick="window.print()">Imprimir / Guardar como PDF</button>
   </header>
 
+  <?php if ($limites || $falloModelo): ?>
+    <section class="tarjeta">
+      <h2 class="tarjeta-titulo"><?= $limites ? 'Parcial: presupuesto agotado' : 'Parcial: falta de acceso al modelo' ?></h2>
+      <?php foreach ($limites as $motivo): ?><p><?= e($motivo) ?></p><?php endforeach; ?>
+      <?php if ($falloModelo): ?><p><?= e($falloModelo) ?></p><?php endif; ?>
+      <p>Celdas pendientes según el auditor (<?= e($auditoria['total_vacios']) ?>)</p>
+      <ul>
+        <?php foreach ($auditoria['vacios'] as $vacio): ?><li><?= e($vacio['identificador']) ?></li><?php endforeach; ?>
+      </ul>
+    </section>
+  <?php endif; ?>
   <div class="reporte-contexto">
     <section class="tarjeta" aria-labelledby="ficha-reporte">
       <h2 class="tarjeta-titulo" id="ficha-reporte">Ficha del expediente</h2>
@@ -41,4 +52,22 @@
     <?php endif; ?>
     <p><strong><?= e($advertencia) ?></strong></p>
   </section>
+  <?php if ($referencias): ?>
+    <section class="tarjeta">
+      <h2 class="tarjeta-titulo">Evidencias del plan</h2>
+      <ul class="referencias">
+        <?php foreach ($referencias as $codigo => $fuente): ?>
+          <li style="overflow-wrap:anywhere">
+            <strong><?= e($codigo) ?></strong>
+            <?php if ($fuente): ?>
+              <?= e($fuente['valor']) ?> · <?= e($fuente['codigo'] ?? 'Fuente institucional') ?>
+              · Consulta <?= e($fuente['fecha_consulta']) ?> · <?= e($fuente['enlace'] ?? '') ?>
+            <?php else: ?>
+              Referencia pendiente de verificación.
+            <?php endif; ?>
+          </li>
+        <?php endforeach; ?>
+      </ul>
+    </section>
+  <?php endif; ?>
 </article>

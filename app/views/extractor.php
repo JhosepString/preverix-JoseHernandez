@@ -55,6 +55,16 @@ $etiquetaFuente = static function (array $f): string {
       <span class="nota-inv">El estado de evidencia lo asigna el código según el tipo de esta fuente (VR-4); el modelo nunca lo asigna.</span>
     </div>
     <div class="campo">
+      <label for="celda">Celda investigada</label>
+      <select id="celda" name="celda">
+        <option value="">Fuente general o de varias celdas</option>
+        <?php foreach ($celdas as $opcion): ?>
+          <option value="<?= e($opcion['id']) ?>"<?= $celda === (int) $opcion['id'] ? ' selected' : '' ?>><?= e($opcion['identificador']) ?> · <?= e($opcion['usadas']) ?>/3 fuentes</option>
+        <?php endforeach; ?>
+      </select>
+      <span class="nota-inv">Selecciona la celda para comprobar el límite de tres fuentes antes de llamar al modelo. En textos generales se comprueba al identificar cada destino.</span>
+    </div>
+    <div class="campo">
       <label for="texto">Texto de la fuente, pegado tal cual <span class="obligatorio">*</span></label>
       <textarea id="texto" name="texto" rows="7" maxlength="<?= e(ExtractorService::MAX_TEXTO) ?>"><?= e($texto) ?></textarea>
       <span class="nota-inv">Se trata como dato: si contiene órdenes para el sistema, se reportan y no se obedecen (VR-6).</span>

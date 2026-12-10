@@ -14,14 +14,13 @@ final class PresupuestoGemini
     public static function consumir(string $promptVersion): void
     {
         $id = self::sesionId($promptVersion);
-        $fila = Database::consultarUno('SELECT llamadas_consumidas FROM sesion_gemini WHERE id = :id', [':id' => $id]);
-        if ($fila === null || (int) $fila['llamadas_consumidas'] >= self::LIMITE) {
-            throw new ModeloNoDisponible('Presupuesto de ' . self::LIMITE . ' llamadas agotado en esta sesión.');
-        }
-        Database::ejecutar(
-            'UPDATE sesion_gemini SET llamadas_consumidas = llamadas_consumidas + 1 WHERE id = :id',
-            [':id' => $id]
+        $actualizadas = Database::ejecutar(
+            'UPDATE sesion_gemini SET llamadas_consumidas = llamadas_consumidas + 1
+             WHERE id = ? AND llamadas_consumidas < ?', [$id, self::LIMITE]
         );
+        if ($actualizadas !== 1) {
+            throw new ModeloNoDisponible('Presupuesto de 20 llamadas agotado en esta sesión.');
+        }
     }
 
     /** Llamadas consumidas en la sesión actual (consultable, R-03.7). */

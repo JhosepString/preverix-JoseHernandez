@@ -29,3 +29,11 @@ El [plan gratuito restringe los disparadores](https://forum.infinityfree.com/t/t
 3. Copiar [config.example.php](../app/config.example.php) a `app/config.php`, ignorado por Git, y ajustar host, puerto, cuenta y `BASE_URL`. Publicar desde `app/public/` como raíz web. La petición a `/config.php` desde la raíz pública devolvió HTTP 404.
 4. Guardar las claves del modelo en un archivo fuera del clon y de la raíz web. Definir `PREVERIX_ENV_FILE` con su ruta absoluta en el proceso de PHP. Mantener deshabilitada la salida de errores PHP y usar un registro privado.
 5. Verificar ficha, directorio, mapa, extractor, plan y reporte. Las pantallas devolvieron HTTP 200 en local y la API devolvió nueve celdas, con siete vacíos.
+
+## Cierre del 9 de diciembre
+
+El [reporte público](https://preverix-hernandez.infinityfreeapp.com/?r=reporte) y Laragon registraron la aceptación de José Antonio Hernández Hernández para el [plan de seis pasos](../tests/ataques/plan-atq5.json). Ambos mostraron seis acciones sugeridas y cinco referencias. La [impresión local](reporte-r01-dia6.pdf) tiene dos páginas. Los recuentos pueden cambiar durante la demostración.
+
+Se importaron los archivos originales schema.sql y seed.sql en una instancia aislada de MariaDB 10.4.32 de XAMPP. Se comprobaron las 25 afirmaciones iniciales, cuatro disparadores y la regresión completa del extractor. Se sustituyó FOR SHARE por LOCK IN SHARE MODE y se unificó la intercalación de las consultas de canales para admitir MariaDB.
+
+La aplicación controla el cupo por celda en PHP en ambos servidores. La instalación local mantiene además el disparador SQL. La captura de Opera privada muestra el acceso al dominio con datos DEMO. Queda comprobar la apertura desde otra computadora.

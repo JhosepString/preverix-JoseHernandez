@@ -15,6 +15,10 @@ final class ExtractorController
         $modelo = new ExtraccionModel();
         $datos = ['fuenteId' => 0, 'texto' => '', 'resultado' => null, 'error' => null];
 
+        $celda = filter_var($_POST['celda'] ?? '', FILTER_VALIDATE_INT);
+        $datos['celda'] = $celda;
+        $datos['celdas'] = PresupuestoFuentes::celdas();
+
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!csrfValido()) {
                 http_response_code(400);
@@ -24,7 +28,7 @@ final class ExtractorController
                 $texto = is_string($_POST['texto'] ?? null) ? $_POST['texto'] : '';
                 $datos['fuenteId'] = $fuenteId === false ? 0 : $fuenteId;
                 $datos['texto'] = $texto;
-                $resultado = (new ExtractorService($modelo))->procesar($datos['fuenteId'], $texto);
+                $resultado = (new ExtractorService($modelo))->procesar($datos['fuenteId'], $texto, $celda === false ? null : $celda);
                 $datos['error'] = $resultado['error'] ?? null;
                 $datos['resultado'] = isset($resultado['extraccion_id']) ? $resultado : null;
             }

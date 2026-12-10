@@ -561,9 +561,14 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--p
     font-size: 9pt;
     line-height: 1.2;
     print-color-adjust: exact;
-    zoom: 0.86;
+    zoom: 0.96;
   }
   .reporte-r01 .pagina-titulo { font-size: 16pt; }
+  .reporte-r01 [aria-labelledby="plan-reporte"] { break-before: page; }
+  .reporte-r01 .tabla-plan th { letter-spacing: normal; text-transform: none; }
+  .reporte-r01 .tabla-plan th:not(:nth-child(2)) { white-space: nowrap; }
+  .reporte-r01 .referencias { padding-left: 16pt; }
+  .reporte-r01 .referencias li { margin-top: 6pt; break-inside: avoid; }
   .reporte-r01 .tarjeta {
     margin-top: 5pt;
     padding: 4pt 0;

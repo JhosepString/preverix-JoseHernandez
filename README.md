@@ -115,3 +115,9 @@ Los registros con código DEMO- son simulados. Los únicos datos reales son los 
 
 ## Seguridad
 El repositorio no contiene claves. La conexión de la aplicación está en `app/config.php` y, desde el Día 4, la clave del modelo y el usuario de solo lectura del MCP están en `.env` (E16); ambos están en `.gitignore` y se crean desde `app/config.example.php` y `.env.example`. El `.htaccess` de la raíz impide que Apache sirva `.env` o `prompts/`. El servidor MCP rechaza conectarse como root y abre sesiones de solo lectura. Si una clave llega al repositorio, se revoca de inmediato.
+
+## Entrega del Día 6
+
+[Abrir PREVERIX](https://preverix-hernandez.infinityfreeapp.com/) · [Acta](docs/acta-aceptacion.md) · [Despliegue y XAMPP](docs/despliegue.md) · [Reporte R01](docs/reporte-r01-dia6.pdf)
+
+La [bitácora](docs/bitacora-dia6.md) documenta las pruebas y el presupuesto por celda. Consultar también la [batería de cinco casos](tests/ataques/README.md), la [revisión de seguridad](docs/seguridad.md) y la [ficha de gobernanza](docs/gobernanza.md).
